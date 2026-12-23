@@ -971,6 +971,62 @@
       max-width: 100%;
     }
   }
+
+  /* ================= 手机横屏全屏极简模式（最大化 3D 画布） ================= */
+  @media (max-height: 540px) and (orientation: landscape) {
+    .topbar {
+      min-height: 36px;
+      padding: 3px 8px;
+      gap: 4px;
+    }
+    .brand-badge, .zoom-control, #btnResetView, #btnLabels {
+      display: none;
+    }
+    .btn {
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+    .voice-bar {
+      min-height: 30px;
+      padding: 2px 8px;
+    }
+    .voice-status, .voice-select {
+      display: none;
+    }
+    .stage-wrapper {
+      padding: 3px;
+    }
+    .stage-16-9 {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 6px;
+      border: none;
+    }
+    .stage-header-band {
+      min-height: 30px;
+      padding: 3px 10px;
+      flex-direction: row;
+      align-items: center;
+    }
+    .step-heading {
+      font-size: 12px;
+    }
+    .formula-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+    }
+    .formula-subnote, .drag-hint {
+      display: none;
+    }
+    .stage-subtitle-band {
+      min-height: 38px;
+      padding: 4px 12px;
+    }
+    .subtitle-text {
+      font-size: 12px;
+      line-height: 1.3;
+    }
+  }
 </style>
 </head>
 <body>
@@ -996,6 +1052,7 @@
     <button class="btn" id="btnResetView" title="重置相机视角">◎ 重置视角</button>
     <button class="btn active" id="btnLabels" title="显示/隐藏画布内科学标注 (A)">标注: 开</button>
     <button class="btn active" id="btnSubtitle" title="显示/隐藏底部独立字幕带 (S)">字幕: 开</button>
+    <button class="btn purple" id="btnLandscape" title="手机端一键横屏全屏播放">📱 横屏全屏</button>
     <button class="btn purple" id="btnRecordMode" title="进入 16:9 纯净录屏模式 (H)">● 16:9 录屏 (H)</button>
   </div>
 </header>
@@ -1264,10 +1321,10 @@
     {
       id: 11, act: '第五幕 · 课堂提问', title: '双键与三键思考题（4题）',
       formula: '乙烯 C=C（1σ + 1π） vs 乙炔 C≡C（1σ + 2π）',
-      note: '点击下方按钮开始 3 秒思考倒计时并揭晓答案',
-      subtitle: '请思考下方 4 道题：① 乙烯 π 键的来源；② 乙炔三键为什么不是三个 σ 键；③ sp³ 为何有 4 个轨道；④ 乙烯 6 原子为何共面。',
-      tts: '最后考考你。第一题：乙烯双键中的派键，是由什么轨道形成的？[停顿 3 秒] 答案是：由两个碳原子上未参与杂化、互相平行的皮轨道，肩并肩重叠形成。[停顿 0.8 秒] 第二题：乙炔的碳碳三键，为什么不是三个西格玛键？[停顿 3 秒] 因为两核连线方向只能头碰头形成一个西格玛键，剩下两组互相垂直的皮轨道，只能通过肩并肩重叠形成两个派键。[停顿 0.8 秒] 第三题：艾斯皮三名字里的三，为什么形成四个杂化轨道？[停顿 3 秒] 因为三表示三个皮轨道参与，加上一个艾斯轨道，一共形成四个等价的艾斯皮三轨道。[停顿 0.8 秒] 第四题：乙烯的六个原子为什么都在同一平面？[停顿 3 秒] 因为每个碳的三个艾斯皮二轨道共面且夹角一百二十度，同时派键的肩并肩重叠锁定了这个平面。',
-      cam: { yaw: 0.22, pitch: 0.26, zoom: 0.88 }, duration: 28000
+      note: '先思考 3 秒再揭晓答案',
+      subtitle: '思考：1. 乙烯 π 键由什么轨道形成？2. 乙炔三键为什么不是 3 个 σ 键？3. sp³ 名字里有 3 为什么是 4 个轨道？4. 乙烯 6 个原子为什么共面？',
+      tts: '最后考考你四道题。第一题：乙烯双键中的派键，是由什么轨道形成的？[停顿 3 秒] 答案是：由两个碳原子上未杂化、互相平行的皮轨道，肩并肩重叠形成。[停顿 0.8 秒] 第二题：乙炔的碳碳三键，为什么不是三个西格玛键？[停顿 3 秒] 因为两核连线方向只能头碰头形成一个西格玛键，剩下两组互相垂直的皮轨道，只能通过肩并肩重叠形成两个派键。[停顿 0.8 秒] 第三题：艾斯皮三名字里有“三”，为什么形成四个杂化轨道？[停顿 3 秒] 因为上标三表示三个皮轨道参与，加上一个艾斯轨道，总数是一加三等于四个。[停顿 0.8 秒] 第四题：乙烯分子的六个原子为什么都在同一平面？[停顿 3 秒] 因为每个碳的三个艾斯皮二轨道共面且夹角一百二十度，双碳派键肩并肩重叠锁定平面，无法自由旋转。',
+      cam: { yaw: 0.24, pitch: 0.22, zoom: 0.90 }, duration: 28000
     }
   ];
 
@@ -1526,11 +1583,11 @@
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(resizeCanvas).observe(canvasBand);
   }
-  window.addEventListener('resize', resizeCanvas);
-
-  // 自动留白投影：放大整体视口占比，确保模型饱满醒目
+  // 自动留白投影：放大整体视口占比，确保模型饱满醒目（手机端额外放大）
   function getFov(zoom) {
-    return Math.min(W * 0.62, H * 1.12) * zoom * state.userZoomMul;
+    const isMobile = window.innerWidth <= 768 || window.innerHeight <= 540;
+    const base = isMobile ? Math.min(W * 0.78, H * 1.32) : Math.min(W * 0.62, H * 1.12);
+    return base * zoom * state.userZoomMul;
   }
 
   function project(p3, yaw, pitch, zoom, offsetX = 0, offsetY = 0) {
@@ -2054,6 +2111,18 @@
   const voiceSelectEl = document.getElementById('voiceSelect');
   const voiceStatusEl = document.getElementById('voiceStatus');
   const voiceStatusText = document.getElementById('voiceStatusText');
+  let mobileAudioUnlocked = false;
+
+  // 手机端首次点击时强制解锁 Web Speech API（iOS Safari / 微信 / 安卓兼容）
+  function unlockMobileSpeech() {
+    if (mobileAudioUnlocked || !synth) return;
+    mobileAudioUnlocked = true;
+    try {
+      const dummy = new SpeechSynthesisUtterance('');
+      dummy.volume = 0;
+      synth.speak(dummy);
+    } catch (e) {}
+  }
 
   function setVoiceStatus(text, speaking = false) {
     state.isSpeaking = speaking;
@@ -2211,13 +2280,16 @@
 
       utter.onend = () => {
         if (sessionId !== state.speechSessionId) return;
-        state.voiceTimer = setTimeout(playNextSegment, 120);
+        state.voiceTimer = setTimeout(playNextSegment, 80);
       };
       utter.onerror = () => {
         if (sessionId !== state.speechSessionId) return;
-        state.voiceTimer = setTimeout(playNextSegment, 120);
+        state.voiceTimer = setTimeout(playNextSegment, 80);
       };
-      synth.speak(utter);
+      try {
+        synth.resume();
+        synth.speak(utter);
+      } catch (e) {}
     }
 
     playNextSegment();
@@ -2400,12 +2472,26 @@
     if (state.recordingMode) showToast('已进入 16:9 纯净录屏模式（按 H 退出，左右键切镜）');
   }
 
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  // 手机端一键横屏全屏播放
+  async function toggleLandscapeFullscreen() {
+    unlockMobileSpeech();
+    const docEl = document.documentElement;
+    try {
+      if (!document.fullscreenElement) {
+        if (docEl.requestFullscreen) await docEl.requestFullscreen();
+        else if (docEl.webkitRequestFullscreen) await docEl.webkitRequestFullscreen();
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape').catch(() => {});
+        }
+        showToast('已进入横屏全屏，请旋转手机获得最佳视野');
+      } else {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+      }
+    } catch (e) {
+      showToast('请直接把手机横过来，画面会自动切换为横屏大视野');
+    }
+    setTimeout(resizeCanvas, 200);
   }
 
   function copyText(text, msg) {
@@ -2478,6 +2564,7 @@
     e.target.textContent = state.showSubtitle ? '字幕: 开' : '字幕: 关';
     e.target.classList.toggle('active', state.showSubtitle);
   };
+  document.getElementById('btnLandscape').onclick = toggleLandscapeFullscreen;
   document.getElementById('btnRecordMode').onclick = toggleRecordingMode;
   document.getElementById('recExitHint').onclick = toggleRecordingMode;
 
@@ -2508,6 +2595,7 @@
   document.getElementById('btnRevealQ3').onclick = () => runQuizCountdown('cdQ3', 'ansQ3', 3);
   document.getElementById('btnRevealQ4').onclick = () => runQuizCountdown('cdQ4', 'ansQ4', 3);
   document.getElementById('btnVoiceToggle').onclick = e => {
+    unlockMobileSpeech();
     state.voiceEnabled = !state.voiceEnabled;
     e.target.textContent = state.voiceEnabled ? '🔊 语音: 开' : '🔇 语音: 关';
     e.target.classList.toggle('active', state.voiceEnabled);
@@ -2519,6 +2607,7 @@
   };
 
   document.getElementById('btnVoiceReplay').onclick = () => {
+    unlockMobileSpeech();
     if (!state.voiceEnabled) {
       state.voiceEnabled = true;
       const btn = document.getElementById('btnVoiceToggle');
@@ -2529,6 +2618,7 @@
   };
 
   document.getElementById('btnVoicePlayAll').onclick = () => {
+    unlockMobileSpeech();
     state.voiceEnabled = true;
     state.voiceAutoNext = true;
     const btn = document.getElementById('btnVoiceToggle');
@@ -2568,6 +2658,10 @@
   });
 
   window.onload = () => {
+    // 任意首次触摸/点击解锁手机端语音
+    window.addEventListener('touchstart', unlockMobileSpeech, { once: true, passive: true });
+    window.addEventListener('click', unlockMobileSpeech, { once: true });
+
     if (window.innerWidth <= 768) {
       document.getElementById('stepList').classList.add('collapsed');
       document.getElementById('btnToggleLeft').classList.remove('active');
