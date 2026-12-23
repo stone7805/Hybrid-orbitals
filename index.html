@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>看懂碳原子的 sp³、sp²、sp 杂化轨道 — 3D 交互教学动画</title>
+<style>
+  :root {
+    --bg-app: #E6ECF3;
+    --bg-studio: #F4F6F9;
+    --bg-panel: #FFFFFF;
+    --bg-subtle: #EEF2F7;
+    --border: #D8E1EC;
+    --text-main: #1E293B;
+    --text-sub: #475569;
+    --text-muted: #64748B;
+    --accent-cyan: #2AB7CA;
+    --accent-cyan-dark: #1A8B9C;
+    --accent-purple: #8E63CE;
+    --accent-purple-dark: #6B3FA8;
+    --accent-amber: #E5A93B;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.10);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* ================= 顶部外部控制栏（录屏时隐藏） ================= */
+  .topbar {
+    min-height: 52px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 20;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+    color: #fff;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .zoom-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  .zoom-control input[type="range"] {
+    width: 72px;
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: var(--bg-subtle);
+    border-color: #C4D0DF;
+  }
+
+  .btn.active {
+    background: #E6F7F9;
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan-dark);
+    font-weight: 600;
+  }
+
+  .btn.primary {
+    background: var(--accent-cyan);
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+
+  .btn.primary:hover {
+    background: var(--accent-cyan-dark);
+  }
+
+  .btn.purple {
+    background: #F4EFFB;
+    border-color: var(--accent-purple);
+    color: var(--accent-purple-dark);
+  }
+
+  .btn.purple.active {
+    background: var(--accent-purple);
+    color: #fff;
+  }
+
+  /* ================= 语音讲解控制条（录屏时隐藏） ================= */
+  .voice-bar {
+    min-height: 42px;
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--border);
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 19;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+
+  .voice-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .voice-select {
+    max-width: 220px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .voice-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-sub);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .voice-check input {
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+  }
+
+  .voice-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    color: var(--text-sub);
+    white-space: nowrap;
+  }
+
+  .voice-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94A3B8;
+  }
+
+  .voice-status.speaking .voice-dot {
+    background: #10B981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    animation: pulseDot 1.2s infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.7; }
+  }
+
+  /* ================= 主体工作区 ================= */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* 左侧分镜导航 */
+  .sidebar-left {
+    width: 232px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 10px 8px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-left.collapsed {
+    display: none;
+  }
+
+  .act-group {
+    margin-bottom: 10px;
+  }
+
+  .act-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 4px 8px;
+    letter-spacing: 0.4px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--text-sub);
+    transition: all 0.15s ease;
+    margin-bottom: 2px;
+  }
+
+  .step-item:hover {
+    background: var(--bg-subtle);
+    color: var(--text-main);
+  }
+
+  .step-item.active {
+    background: #E6F7F9;
+    color: var(--accent-cyan-dark);
+    font-weight: 600;
+  }
+
+  .step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-item.active .step-num {
+    background: var(--accent-cyan);
+    color: #fff;
+  }
+
+  /* ================= 中央 16:9 舞台（严格三行零遮挡 Flexbox） ================= */
+  .stage-wrapper {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: var(--bg-app);
+    overflow: hidden;
+  }
+
+  .stage-16-9 {
+    --sidebars-w: 260px;
+    width: 100%;
+    height: 100%;
+    max-width: calc((100vh - 122px) * 16 / 9);
+    max-height: calc((100vw - var(--sidebars-w)) * 9 / 16);
+    aspect-ratio: 16 / 9;
+    background: var(--bg-studio);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid #CFD9E6;
+    overflow: hidden;
+    /* 核心修复：三行纵向 Flex，彻底杜绝任何浮动遮挡 */
+    display: flex;
+    flex-direction: column;
+    transition: max-height 0.2s ease, max-width 0.2s ease;
+  }
+
+  .stage-16-9.left-closed {
+    --sidebars-w: 28px;
+  }
+
+  /* 第 1 行：顶部独立标题与公式带（永不覆盖画布） */
+  .stage-header-band {
+    min-height: 58px;
+    padding: 8px 18px;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .act-pill {
+    background: #E6F7F9;
+    color: var(--accent-cyan-dark);
+    border: 1px solid #B5E8EF;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .step-heading {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .formula-pill {
+    background: var(--bg-studio);
+    border: 1px solid #CBD5E1;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 62%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .formula-subnote {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-sub);
+    border-left: 1px solid #CBD5E1;
+    padding-left: 10px;
+  }
+
+  /* 第 2 行：中间独立 3D 画布视口 */
+  .stage-canvas-band {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #FAFCFF 0%, #EBF0F6 100%);
+  }
+
+  canvas#scene {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  canvas#scene:active {
+    cursor: grabbing;
+  }
+
+  /* 角落极简图例胶囊（不遮挡中央模型） */
+  .corner-legend {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(203, 213, 225, 0.85);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--text-sub);
+    pointer-events: auto;
+    z-index: 4;
+    max-width: 175px;
+  }
+
+  .corner-legend.collapsed .legend-body {
+    display: none;
+  }
+
+  .legend-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    color: var(--text-main);
+    cursor: pointer;
+    gap: 8px;
+  }
+
+  .legend-body {
+    margin-top: 5px;
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+  }
+
+  .legend-disclaimer {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px dashed #CBD5E1;
+    font-size: 10px;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+
+  /* 角落极简拖拽提示（录屏模式隐藏） */
+  .drag-hint {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(203, 213, 225, 0.8);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* 步骤专属交互按钮条（贴近画布左上角下方或左下角，绝不挡中心，录屏模式隐藏） */
+  .step-controls-bar {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: var(--shadow-sm);
+    z-index: 5;
+  }
+
+  .step-controls-bar.empty {
+    display: none;
+  }
+
+  /* 第 11 步：三列非遮挡对比规格卡（位于画布最底部，模型已上移留白） */
+  .compare-strip {
+    position: absolute;
+    bottom: 10px;
+    left: 14px;
+    right: 14px;
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .compare-strip.visible {
+    display: grid;
+  }
+
+  .compare-card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #CBD5E1;
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .compare-card h4 {
+    font-size: 14px;
+    color: var(--accent-cyan-dark);
+    margin-bottom: 2px;
+  }
+
+  .compare-card p {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    line-height: 1.4;
+  }
+
+  /* 第 12 步：课堂提问卡片（停靠在画布底部，上方左右展示乙烯与乙炔模型，互不遮挡） */
+  .quiz-dock {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    right: 12px;
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    z-index: 6;
+  }
+
+  .quiz-dock.visible {
+    display: grid;
+  }
+
+  .quiz-card {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1.5px solid #B5E8EF;
+    border-radius: var(--radius-sm);
+    padding: 7px 11px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .quiz-q-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .quiz-q-text {
+    font-size: 12.2px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .quiz-ans-box {
+    font-size: 11.4px;
+    color: #0F766E;
+    background: #F0FDFA;
+    border-left: 3px solid var(--accent-cyan);
+    padding: 4px 8px;
+    border-radius: 4px;
+    line-height: 1.38;
+    display: none;
+  }
+
+  .quiz-ans-box.revealed {
+    display: block;
+  }
+
+  .cd-pill {
+    background: var(--accent-purple);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: none;
+    white-space: nowrap;
+  }
+
+  /* 第 3 行：底部独立字幕带（完全在画布下方，零遮挡保证！） */
+  .stage-subtitle-band {
+    min-height: 78px;
+    padding: 12px 26px;
+    background: #FFFFFF;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .stage-subtitle-band.hidden {
+    display: none;
+  }
+
+  .subtitle-text {
+    font-size: 16.5px;
+    font-weight: 600;
+    color: #0F172A;
+    line-height: 1.48;
+    max-width: 94%;
+    letter-spacing: 0.2px;
+  }
+
+  /* ================= 右侧 Google AI Studio 配音口播稿抽屉 ================= */
+  .sidebar-right {
+    width: 306px;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-right.collapsed {
+    display: none;
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .drawer-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-subtle);
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .toggle-row input {
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+  }
+
+  .script-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .script-box {
+    background: var(--bg-studio);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-main);
+    margin-bottom: 10px;
+    user-select: text;
+  }
+
+  .script-box.tts-box {
+    background: #F0FDFA;
+    border-color: #99F6E4;
+  }
+
+  .drawer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .shortcut-hint {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.75;
+  }
+
+  .kbd {
+    display: inline-block;
+    background: var(--bg-subtle);
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    padding: 0 5px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--text-main);
+  }
+
+  /* ================= 16:9 纯净录屏模式 (快捷键 H) ================= */
+  body.recording-mode .topbar,
+  body.recording-mode .voice-bar,
+  body.recording-mode .sidebar-left,
+  body.recording-mode .drag-hint,
+  body.recording-mode .step-controls-bar {
+    display: none !important;
+  }
+
+  body.recording-mode .stage-wrapper {
+    padding: 0;
+    background: #0F172A;
+  }
+
+  body.recording-mode .stage-16-9 {
+    max-width: calc(100vh * 16 / 9);
+    max-height: calc(100vw * 9 / 16);
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .rec-exit-hint {
+    position: fixed;
+    top: 10px;
+    right: 12px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #fff;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    z-index: 60;
+    display: none;
+    cursor: pointer;
+    opacity: 0.22;
+    transition: opacity 0.2s;
+  }
+
+  .rec-exit-hint:hover {
+    opacity: 1;
+  }
+
+  body.recording-mode .rec-exit-hint {
+    display: block;
+  }
+
+  /* Toast 轻提示 */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #1E293B;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 100;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 1100px) {
+    .sidebar-left { width: 185px; }
+    .stage-16-9 { --sidebars-w: 213px; }
+    .stage-16-9.left-closed { --sidebars-w: 28px; }
+    .formula-subnote { display: none; }
+    .subtitle-text { font-size: 14.5px; }
+  }
+
+  /* ================= 手机端与平板竖屏深度适配 ================= */
+  @media (max-width: 768px) {
+    body {
+      height: 100dvh;
+    }
+    .topbar {
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    .brand {
+      font-size: 13px;
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .brand-badge {
+      display: none;
+    }
+    .top-actions {
+      width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .voice-bar {
+      padding: 5px 8px;
+      gap: 6px;
+    }
+    .voice-group {
+      width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+    .voice-status {
+      display: none;
+    }
+    .workspace {
+      position: relative;
+    }
+    .sidebar-left {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 220px;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+    .stage-wrapper {
+      padding: 6px;
+    }
+    .stage-16-9 {
+      --sidebars-w: 12px;
+      max-width: 100%;
+      max-height: 100%;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      border-radius: 10px;
+    }
+    .stage-header-band {
+      min-height: auto;
+      padding: 6px 10px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .formula-pill {
+      max-width: 100%;
+      font-size: 12px;
+      padding: 3px 10px;
+      white-space: normal;
+      line-height: 1.3;
+    }
+    .drag-hint {
+      display: none;
+    }
+    .corner-legend {
+      max-width: 145px;
+      font-size: 10px;
+      padding: 4px 7px;
+      top: 6px;
+      right: 6px;
+    }
+    .step-controls-bar {
+      left: 6px;
+      right: 6px;
+      bottom: 6px;
+      max-width: calc(100% - 12px);
+      overflow-x: auto;
+      border-radius: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .compare-strip {
+      grid-template-columns: 1fr;
+      gap: 6px;
+      left: 8px;
+      right: 8px;
+      bottom: 6px;
+      max-height: 44%;
+      overflow-y: auto;
+    }
+    .compare-card {
+      padding: 5px 8px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .compare-card h4 {
+      font-size: 12.5px;
+      margin-bottom: 0;
+      white-space: nowrap;
+    }
+    .compare-card p {
+      font-size: 11px;
+      line-height: 1.3;
+    }
+    .quiz-dock {
+      grid-template-columns: 1fr;
+      left: 6px;
+      right: 6px;
+      bottom: 6px;
+      max-height: 48%;
+      overflow-y: auto;
+    }
+    .quiz-q-text {
+      font-size: 11.5px;
+    }
+    .stage-subtitle-band {
+      min-height: 60px;
+      padding: 8px 12px;
+    }
+    .subtitle-text {
+      font-size: 13px;
+      line-height: 1.42;
+      max-width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部外部控制栏 -->
+<header class="topbar">
+  <div class="brand">
+    <button class="btn active" id="btnToggleLeft" title="展开/收起左侧分镜目录 (快捷键 M)">☰ 分镜目录</button>
+    <span class="brand-badge">3D 化学动画</span>
+    <span>《看懂碳原子的 sp³、sp²、sp 杂化轨道》</span>
+  </div>
+  <div class="top-actions">
+    <button class="btn" id="btnPrev" title="上一步 (←)">◀ 上一步</button>
+    <button class="btn primary" id="btnAutoPlay" title="播放/暂停自动演示 (空格)">▶ 自动演示</button>
+    <button class="btn" id="btnNext" title="下一步 (→)">下一步 ▶</button>
+
+    <div class="zoom-control" title="微调 3D 模型大小（也可鼠标滚轮缩放）">
+      <span>模型缩放</span>
+      <input type="range" id="zoomSlider" min="0.75" max="1.65" step="0.05" value="1.00">
+    </div>
+
+    <button class="btn active" id="btnAutoRotate" title="开启/关闭慢速旋转 (R)">⟳ 慢旋: 开</button>
+    <button class="btn" id="btnResetView" title="重置相机视角">◎ 重置视角</button>
+    <button class="btn active" id="btnLabels" title="显示/隐藏画布内科学标注 (A)">标注: 开</button>
+    <button class="btn active" id="btnSubtitle" title="显示/隐藏底部独立字幕带 (S)">字幕: 开</button>
+    <button class="btn purple" id="btnRecordMode" title="进入 16:9 纯净录屏模式 (H)">● 16:9 录屏 (H)</button>
+  </div>
+</header>
+
+<!-- 浏览器内置中文语音合成控制条（录屏模式自动隐藏） -->
+<div class="voice-bar" id="voiceBar">
+  <div class="voice-group">
+    <button class="btn active" id="btnVoiceToggle" title="开启/关闭内置语音朗读 (快捷键 V)">🔊 语音: 开</button>
+    <button class="btn" id="btnVoiceReplay" title="重新朗读当前镜">↺ 重读本镜</button>
+    <button class="btn primary" id="btnVoicePlayAll" title="从第 1 镜开始自动语音连播，配合按 H 键可直接录屏">▶ 从头语音连播</button>
+
+    <label class="zoom-control" style="padding:3px 8px;" title="选择浏览器内置中文语音音色">
+      <span>音色</span>
+      <select class="voice-select" id="voiceSelect">
+        <option value="">正在加载中文语音…</option>
+      </select>
+    </label>
+
+    <div class="zoom-control" title="调节教师讲解语速（下一句立即生效）">
+      <span>语速</span>
+      <input type="range" id="rateSlider" min="0.70" max="1.30" step="0.05" value="0.95">
+      <span id="rateValue" style="min-width:34px;text-align:right;font-weight:600;">0.95x</span>
+    </div>
+
+    <label class="voice-check" title="开启后每镜读完稍作停顿，自动切换下一镜并继续朗读">
+      <input type="checkbox" id="chkAutoNextVoice" checked>
+      <span>读完自动切下一镜</span>
+    </label>
+  </div>
+
+  <div class="voice-status" id="voiceStatus">
+    <span class="voice-dot"></span>
+    <span id="voiceStatusText">语音已就绪（点击“从头语音连播”或切镜开始）</span>
+  </div>
+</div>
+
+<!-- 主体工作区 -->
+<div class="workspace">
+  <!-- 左侧五幕12步导航 -->
+  <aside class="sidebar-left" id="stepList"></aside>
+
+  <!-- 中央 16:9 舞台容器 -->
+  <main class="stage-wrapper">
+    <div class="stage-16-9" id="stageContainer">
+
+      <!-- 第 1 行：顶部独立标题与公式带（零遮挡） -->
+      <div class="stage-header-band">
+        <div class="header-left">
+          <span class="act-pill" id="headerAct">第一幕</span>
+          <span class="step-heading" id="headerTitle">开场总览</span>
+        </div>
+        <div class="formula-pill">
+          <span id="headerFormula">甲烷 CH₄ · 乙烯 C₂H₄ · 乙炔 C₂H₂</span>
+          <span class="formula-subnote" id="headerNote">观察：谁参与杂化？形成几个方向？剩几个 p 轨道？</span>
+        </div>
+      </div>
+
+      <!-- 第 2 行：中间独立 3D 画布视口 -->
+      <div class="stage-canvas-band" id="canvasBand">
+        <canvas id="scene"></canvas>
+
+        <!-- 左上角极简操作提示（录屏隐藏） -->
+        <div class="drag-hint">拖拽 360° 旋转 · 滚轮缩放</div>
+
+        <!-- 右上角可折叠配色图例 -->
+        <div class="corner-legend" id="cornerLegend">
+          <div class="legend-toggle" id="legendToggle">
+            <span>轨道配色图例</span>
+            <span id="legendArrow">▾</span>
+          </div>
+          <div class="legend-body">
+            <div class="legend-row"><span class="legend-dot" style="background:#3A3F47"></span>碳原子核 / 碳球</div>
+            <div class="legend-row"><span class="legend-dot" style="background:#C8CED6"></span>氢原子核 / 氢 1s</div>
+            <div class="legend-row"><span class="legend-dot" style="background:#F5C76B"></span>杂化前 2s 轨道</div>
+            <div class="legend-row"><span class="legend-dot" style="background:#8E63CE"></span>2p / 未杂化 p 轨道</div>
+            <div class="legend-row"><span class="legend-dot" style="background:#2AB7CA"></span>青色杂化轨道 (sp³/sp²/sp)</div>
+            <div class="legend-row"><span class="legend-dot" style="background:#FFE291"></span>σ 键重叠高亮区</div>
+            <div class="legend-row"><span class="legend-dot" style="background:#A876F0"></span>π 键电子云桥</div>
+            <div class="legend-disclaimer">注：颜色仅用于区分类别，不代表正负电荷。</div>
+          </div>
+        </div>
+
+        <!-- 左下角步骤专属交互按钮条（录屏模式隐藏） -->
+        <div class="step-controls-bar empty" id="stepControlsBar"></div>
+
+        <!-- 第 11 步：三种单碳轨道并排对比规格卡 -->
+        <div class="compare-strip" id="compareStrip">
+          <div class="compare-card">
+            <h4>sp³ 杂化</h4>
+            <p>4 个杂化轨道 ｜ 0 个剩余 p<br>正四面体 ｜ 约 109.5°</p>
+          </div>
+          <div class="compare-card">
+            <h4>sp² 杂化</h4>
+            <p>3 个杂化轨道 ｜ 1 个剩余 p<br>平面三角形 ｜ 120°</p>
+          </div>
+          <div class="compare-card">
+            <h4>sp 杂化</h4>
+            <p>2 个杂化轨道 ｜ 2 个剩余 p<br>直线形 ｜ 180°</p>
+          </div>
+        </div>
+
+        <!-- 第 12 步：四题互动提问底栏（上方为旋转的乙烯与乙炔模型，互不遮挡） -->
+        <div class="quiz-dock" id="quizDock">
+          <div class="quiz-card">
+            <div class="quiz-q-row">
+              <span class="quiz-q-text">1. 乙烯双键中的 π 键，由什么轨道形成？</span>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span class="cd-pill" id="cdQ1">3 秒</span>
+                <button class="btn primary" style="padding:2px 8px;font-size:11px;" id="btnRevealQ1">3秒揭晓</button>
+              </div>
+            </div>
+            <div class="quiz-ans-box" id="ansQ1">
+              <strong>答：</strong>由两个碳上<strong>未杂化、互相平行的 p 轨道</strong>肩并肩重叠形成（上下两区同属 1 个 π 键）。
+            </div>
+          </div>
+          <div class="quiz-card">
+            <div class="quiz-q-row">
+              <span class="quiz-q-text">2. 乙炔的碳碳三键，为什么不是三个 σ 键？</span>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span class="cd-pill" id="cdQ2">3 秒</span>
+                <button class="btn primary" style="padding:2px 8px;font-size:11px;" id="btnRevealQ2">3秒揭晓</button>
+              </div>
+            </div>
+            <div class="quiz-ans-box" id="ansQ2">
+              <strong>答：</strong>两核连线方向<strong>只能头碰头形成 1 个 σ 键</strong>，另 2 个由垂直的未杂化 p 轨道肩并肩形成 2 个 π 键。
+            </div>
+          </div>
+          <div class="quiz-card">
+            <div class="quiz-q-row">
+              <span class="quiz-q-text">3. sp³ 名字里有“3”，为什么形成 4 个杂化轨道？</span>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span class="cd-pill" id="cdQ3">3 秒</span>
+                <button class="btn primary" style="padding:2px 8px;font-size:11px;" id="btnRevealQ3">3秒揭晓</button>
+              </div>
+            </div>
+            <div class="quiz-ans-box" id="ansQ3">
+              <strong>答：</strong>上标 3 表示有 <strong>3 个 p 轨道</strong>参与，加上 <strong>1 个 s 轨道</strong>，总数 1+3=4 个等价 sp³ 轨道。
+            </div>
+          </div>
+          <div class="quiz-card">
+            <div class="quiz-q-row">
+              <span class="quiz-q-text">4. 乙烯分子的 6 个原子为什么都在同一平面？</span>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span class="cd-pill" id="cdQ4">3 秒</span>
+                <button class="btn primary" style="padding:2px 8px;font-size:11px;" id="btnRevealQ4">3秒揭晓</button>
+              </div>
+            </div>
+            <div class="quiz-ans-box" id="ansQ4">
+              <strong>答：</strong>每个碳的 3 个 sp² 轨道<strong>共面且夹角 120°</strong>，双碳 π 键肩并肩重叠锁定平面，无法自由旋转。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第 3 行：底部独立字幕带（完全在画布外，绝对零遮挡！） -->
+      <div class="stage-subtitle-band" id="subtitleBand">
+        <div class="subtitle-text" id="subtitleText"></div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- 录屏退出浮钮 -->
+<div class="rec-exit-hint" id="recExitHint">按 H 键或点击此处退出 16:9 录屏模式</div>
+
+<!-- 轻提示 Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. 完整五幕 12 步教学数据（规范字幕 + 纯汉字防误读口播稿）
+  // =========================================================================
+  const STEPS = [
+    {
+      id: 0, act: '第一幕 · 开场', title: '三种杂化总览',
+      formula: '甲烷 CH₄ · 乙烯 C₂H₄ · 乙炔 C₂H₂',
+      note: '观察三个问题：谁参与杂化？形成几个方向？剩几个 p 轨道？',
+      subtitle: '今天，我们用甲烷、乙烯和乙炔，看懂碳原子的三种杂化方式：sp³、sp² 和 sp 杂化。请重点观察参与杂化的轨道、空间方向和剩余 p 轨道。',
+      tts: '今天，我们用甲烷、乙烯和乙炔，看懂三种杂化方式：艾斯、皮、三，艾斯皮二，和艾斯皮杂化。[停顿 0.8 秒] 请观察三个问题：哪些轨道参与了杂化？形成几个方向？还剩下几个没有参与杂化的皮轨道？',
+      cam: { yaw: 0.15, pitch: 0.24, zoom: 1.06 }, duration: 13000
+    },
+    {
+      id: 1, act: '第一幕 · 认识轨道', title: '2s 与三个 2p 轨道',
+      formula: '1 个 2s（球形）+ 3 个 2p（互相垂直哑铃形）',
+      note: '分开展示仅为计数示意；两瓣合起来才是 1 个 p 轨道；非实拍',
+      subtitle: '一个哑铃形的 p 轨道有两瓣，两瓣合起来才是 1 个轨道。它们都以同一碳原子核为中心；轨道描述电子的空间分布，不是固定运行路线。',
+      tts: '先认识碳原子的基础轨道：一个球形的艾斯轨道，和三个互相垂直的哑铃形皮轨道。[停顿 0.6 秒] 一个哑铃形的皮轨道有两瓣，这两瓣合起来，才是一个完整的皮轨道，不能把两瓣数成两个轨道。[停顿 0.8 秒] 它们都以同一个碳原子核为中心。这里展示的是描述电子空间分布的模型，不是电子绕核运动的固定路线，也不是原子内部过程的实拍。',
+      cam: { yaw: 0.12, pitch: 0.22, zoom: 0.96 }, duration: 15000
+    },
+    {
+      id: 2, act: '第二幕 · sp³ 杂化', title: 'sp³ 轨道组合',
+      formula: '1 个 s + 3 个 p → 4 个 sp³',
+      note: '轨道组合关系（非化学方程式）；上标 3 表示 3 个 p 轨道参与',
+      subtitle: '1 个 s 轨道和 3 个 p 轨道，组合成 4 个等价的 sp³ 杂化轨道。上标 3 表示有 3 个 p 轨道参与，形成的杂化轨道共 4 个，指向正四面体顶点。',
+      tts: '先看甲烷。一个艾斯轨道和三个皮轨道，组合成四个等价的艾斯皮三杂化轨道。[停顿 0.6 秒] 注意，名字里的三，表示三个皮轨道参与杂化；形成的杂化轨道共有四个。它们从碳原子中心出发，指向正四面体的四个顶点。',
+      cam: { yaw: 0.45, pitch: 0.26, zoom: 1.14 }, duration: 14000
+    },
+    {
+      id: 3, act: '第二幕 · sp³ 杂化', title: '正四面体与 109.5° 键角',
+      formula: '立体正四面体 · 键角约 109.5°',
+      note: '四个方向不在同一平面，角度顶点位于碳原子中心',
+      subtitle: '缓慢旋转观察，四个 sp³ 杂化轨道不在同一平面，而是立体正四面体构型，任意两条成键方向的夹角约为 109.5°。',
+      tts: '慢慢转动观察，这四个方向并不在同一个平面里，而是撑起一个立体的正四面体。任意两个方向之间的夹角，约为一百零九点五度。',
+      cam: { yaw: 0.72, pitch: 0.24, zoom: 1.18 }, duration: 11000
+    },
+    {
+      id: 4, act: '第二幕 · sp³ 杂化', title: '甲烷 C—H σ 键与球棍模型',
+      formula: '4 个 C—H σ 键 → 甲烷 CH₄',
+      note: '氢 1s 与碳 sp³ 头碰头重叠形成 σ 键（左下角可切换球棍模型）',
+      subtitle: '四个氢原子的 1s 轨道分别沿四个方向靠近，与碳的 sp³ 轨道头碰头重叠，形成 4 个 C—H σ 键，构成正四面体结构的甲烷（CH₄）。',
+      tts: '在甲烷中，四个氢原子的艾斯轨道分别沿这四个方向靠近，与碳的艾斯皮三杂化轨道头碰头重叠，形成四个碳氢西格玛键。换回球棍模型，这就是正四面体结构的甲烷。',
+      cam: { yaw: 0.58, pitch: 0.25, zoom: 1.10 }, duration: 13000
+    },
+    {
+      id: 5, act: '第三幕 · sp² 杂化', title: 'sp² 组合与共面关系',
+      formula: '1 个 s + 2 个 p → 3 个 sp² ｜ 剩 1 个未杂化 p',
+      note: '3 个 sp² 共面且夹角 120°；剩余 1 个 p 轨道垂直于该平面',
+      subtitle: '1 个 s 轨道和 2 个 p 轨道组合成 3 个共面的 sp² 杂化轨道，理想夹角 120°；剩下的 1 个未杂化 p 轨道垂直于这个平面。',
+      tts: '再看乙烯。一个艾斯轨道和两个皮轨道，组合成三个艾斯皮二杂化轨道。这三个方向位于同一平面，理想夹角是一百二十度。还有一个皮轨道没有参与杂化，它垂直于这个平面。',
+      cam: { yaw: 0.38, pitch: 0.38, zoom: 1.14 }, duration: 13000
+    },
+    {
+      id: 6, act: '第三幕 · sp² 杂化', title: '乙烯 σ 键骨架',
+      formula: '1 个 C—C σ 键 + 4 个 C—H σ 键',
+      note: 'sp² 杂化轨道沿两核连线头碰头重叠形成 σ 键（分步演示仅为讲解顺序）',
+      subtitle: '两个 sp² 碳各取一个 sp² 杂化轨道沿两核连线头碰头重叠，形成 C—C σ 键；其余 4 个 sp² 轨道与氢 1s 轨道头碰头重叠形成 4 个 C—H σ 键。',
+      tts: '把两个这样的碳原子放在一起。两个艾斯皮二碳原子各取一个艾斯皮二杂化轨道，沿两核连线头碰头重叠，形成碳碳西格玛键；其余四个艾斯皮二杂化轨道，分别和氢原子的艾斯轨道头碰头重叠，形成四个碳氢西格玛键。',
+      cam: { yaw: 0.22, pitch: 0.34, zoom: 1.04 }, duration: 12000
+    },
+    {
+      id: 7, act: '第三幕 · sp² 杂化', title: '乙烯 π 键与双键总览',
+      formula: 'C=C：1 个 σ 键 + 1 个 π 键 ｜ 6 原子共面 · 约 120°',
+      note: '分子平面上方与下方的两个区域共同属于 1 个 π 键',
+      subtitle: '两个平行的未杂化 p 轨道肩并肩重叠形成 1 个 π 键。注意：平面上方和下方的两个区域共同属于 1 个 π 键。乙烯 C=C 由 1 个 σ 键和 1 个 π 键组成。',
+      tts: '两个平行的皮轨道肩并肩重叠，形成一个派键。[停顿 0.6 秒] 注意，平面上方和下方的两个区域，共同属于一个派键。所以，乙烯的碳碳双键，包含一个西格玛键和一个派键，六个原子共面，键角约一百二十度。',
+      cam: { yaw: 0.26, pitch: 0.24, zoom: 1.04 }, duration: 15000
+    },
+    {
+      id: 8, act: '第四幕 · sp 杂化', title: 'sp 组合与双垂直 p 轨道',
+      formula: '1 个 s + 1 个 p → 2 个 sp ｜ 剩 2 个未杂化 p',
+      note: '2 个 sp 沿 x 轴夹角 180°；剩余 2 个 p 沿 y、z 轴（4 瓣 = 2 个轨道）',
+      subtitle: '1 个 s 轨道和 1 个 p 轨道组合成 2 个方向相反的 sp 杂化轨道，夹角 180°；另外 2 个未杂化 p 轨道分别沿 y、z 轴彼此垂直。',
+      tts: '最后看乙炔。一个艾斯轨道和一个皮轨道，组合成两个艾斯皮杂化轨道，它们指向相反方向，夹角是一百八十度。另外两个皮轨道没有参与杂化，它们彼此垂直，也都垂直于成键轴。注意，四个瓣合起来是两个皮轨道。',
+      cam: { yaw: 0.48, pitch: 0.32, zoom: 1.14 }, duration: 14000
+    },
+    {
+      id: 9, act: '第四幕 · sp 杂化', title: '乙炔 σ 键与两组 π 键',
+      formula: 'C≡C：1 个 σ 键 + 2 个 π 键 ｜ 4 原子共线 · 180°',
+      note: 'y 方向与 z 方向两组平行 p 轨道分别肩并肩重叠形成 2 个 π 键',
+      subtitle: '两个 sp 碳沿直线头碰头重叠形成 1 个 C—C σ 键，再由 y 方向和 z 方向的两组平行 p 轨道分别肩并肩重叠形成 2 个 π 键，四个原子共线（180°）。',
+      tts: '两个艾斯皮碳之间，杂化轨道沿直线头碰头重叠形成一个西格玛键，再由两组互相垂直的皮轨道分别肩并肩重叠，形成两个派键。所以，乙炔的碳碳三键，包含一个西格玛键和两个派键，四个原子共线，键角一百八十度。',
+      cam: { yaw: 0.32, pitch: 0.26, zoom: 1.04 }, duration: 15000
+    },
+    {
+      id: 10, act: '第五幕 · 对比总结', title: '三种单碳轨道并排对比',
+      formula: 'sp³（4 杂化/0 p）｜ sp²（3 杂化/1 p）｜ sp（2 杂化/2 p）',
+      note: '杂化前后参与组合的轨道总数严格守恒',
+      subtitle: '再看一次：sp³ 形成 4 个杂化轨道、0 个剩余 p 轨道；sp² 形成 3 个杂化轨道、剩 1 个 p 轨道；sp 形成 2 个杂化轨道、剩 2 个 p 轨道。',
+      tts: '再看一次总结：艾斯皮三，形成四个杂化轨道，没有剩余的皮轨道；艾斯皮二，形成三个杂化轨道，剩下一个皮轨道；艾斯皮，形成两个杂化轨道，剩下两个皮轨道。',
+      cam: { yaw: 0.18, pitch: 0.28, zoom: 0.94 }, duration: 14000
+    },
+    {
+      id: 11, act: '第五幕 · 课堂提问', title: '双键与三键思考题（4题）',
+      formula: '乙烯 C=C（1σ + 1π） vs 乙炔 C≡C（1σ + 2π）',
+      note: '点击下方按钮开始 3 秒思考倒计时并揭晓答案',
+      subtitle: '请思考下方 4 道题：① 乙烯 π 键的来源；② 乙炔三键为什么不是三个 σ 键；③ sp³ 为何有 4 个轨道；④ 乙烯 6 原子为何共面。',
+      tts: '最后考考你。第一题：乙烯双键中的派键，是由什么轨道形成的？[停顿 3 秒] 答案是：由两个碳原子上未参与杂化、互相平行的皮轨道，肩并肩重叠形成。[停顿 0.8 秒] 第二题：乙炔的碳碳三键，为什么不是三个西格玛键？[停顿 3 秒] 因为两核连线方向只能头碰头形成一个西格玛键，剩下两组互相垂直的皮轨道，只能通过肩并肩重叠形成两个派键。[停顿 0.8 秒] 第三题：艾斯皮三名字里的三，为什么形成四个杂化轨道？[停顿 3 秒] 因为三表示三个皮轨道参与，加上一个艾斯轨道，一共形成四个等价的艾斯皮三轨道。[停顿 0.8 秒] 第四题：乙烯的六个原子为什么都在同一平面？[停顿 3 秒] 因为每个碳的三个艾斯皮二轨道共面且夹角一百二十度，同时派键的肩并肩重叠锁定了这个平面。',
+      cam: { yaw: 0.22, pitch: 0.26, zoom: 0.88 }, duration: 28000
+    }
+  ];
+
+  // =========================================================================
+  // 2. 科学配色与几何常量
+  // =========================================================================
+  const COLORS = {
+    carbon: [58, 63, 71],       // #3A3F47 深炭灰
+    hydrogen: [200, 206, 214],  // #C8CED6 浅银灰
+    h1s: [215, 224, 236],       // 半透明银白
+    s2: [245, 199, 107],        // #F5C76B 淡琥珀黄
+    pOrb: [142, 99, 206],       // #8E63CE 紫罗兰色
+    pOrbBright: [172, 122, 244],// 高亮紫色
+    hybrid: [42, 183, 202],     // #2AB7CA 青色
+    sigmaGlow: [255, 226, 145], // 暖金白光晕
+    piCloud1: [168, 118, 240],  // 亮薰衣草紫 π 云
+    piCloud2: [120, 94, 224],   // 靛紫第二组 π 云
+    bond: [128, 140, 156]       // 球棍键柱
+  };
+
+  function normalize(v) {
+    const len = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / len, v[1] / len, v[2] / len];
+  }
+  function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function scale(v, s) { return [v[0] * s, v[1] * s, v[2] * s]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) {
+    return [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0]
+    ];
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+  const TETRA_DIRS = [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(normalize);
+  const TRIG_DIRS = [[1,0,0], [-0.5,0,Math.sqrt(3)/2], [-0.5,0,-Math.sqrt(3)/2]];
+
+  function buildBasis(dir) {
+    const w = normalize(dir);
+    const ref = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const u = normalize(cross(ref, w));
+    const v = cross(w, u);
+    return { u, v, w };
+  }
+
+  function transformPoint(p, yaw, pitch) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const x1 = p[0] * cy + p[2] * sy;
+    const z1 = -p[0] * sy + p[2] * cy;
+    const y2 = p[1] * cp - z1 * sp;
+    const z2 = p[1] * sp + z1 * cp;
+    return [x1, y2, z2];
+  }
+
+  // =========================================================================
+  // 3. 参数化 3D 网格生成器
+  // =========================================================================
+  function pushSurfaceMesh(triangles, grid, color, alpha, fresnel = 0.35) {
+    const rows = grid.length, cols = grid[0].length;
+    for (let i = 0; i < rows - 1; i++) {
+      for (let j = 0; j < cols - 1; j++) {
+        const p00 = grid[i][j], p10 = grid[i + 1][j];
+        const p11 = grid[i + 1][j + 1], p01 = grid[i][j + 1];
+        triangles.push({ pts: [p00, p10, p11], color, alpha, fresnel });
+        triangles.push({ pts: [p00, p11, p01], color, alpha, fresnel });
+      }
+    }
+  }
+
+  function addSphere(triangles, center, radius, color, alpha = 1.0, fresnel = 0.2, segU = 14, segV = 10) {
+    const grid = [];
+    for (let iv = 0; iv <= segV; iv++) {
+      const phi = (iv / segV) * Math.PI;
+      const row = [];
+      for (let iu = 0; iu <= segU; iu++) {
+        const theta = (iu / segU) * Math.PI * 2;
+        row.push([
+          center[0] + radius * Math.sin(phi) * Math.cos(theta),
+          center[1] + radius * Math.cos(phi),
+          center[2] + radius * Math.sin(phi) * Math.sin(theta)
+        ]);
+      }
+      grid.push(row);
+    }
+    pushSurfaceMesh(triangles, grid, color, alpha, fresnel);
+  }
+
+  function addLobe(triangles, origin, dir, length, width, color, alpha = 0.56, fresnel = 0.5, segU = 12, segV = 9) {
+    const { u, v, w } = buildBasis(dir);
+    const grid = [];
+    for (let iv = 0; iv <= segV; iv++) {
+      const t = iv / segV;
+      const r = width * Math.sin(Math.pow(t, 0.72) * Math.PI);
+      const dist = length * t;
+      const row = [];
+      for (let iu = 0; iu <= segU; iu++) {
+        const ang = (iu / segU) * Math.PI * 2;
+        const cu = Math.cos(ang) * r, cv = Math.sin(ang) * r;
+        row.push([
+          origin[0] + w[0] * dist + u[0] * cu + v[0] * cv,
+          origin[1] + w[1] * dist + u[1] * cu + v[1] * cv,
+          origin[2] + w[2] * dist + u[2] * cu + v[2] * cv
+        ]);
+      }
+      grid.push(row);
+    }
+    pushSurfaceMesh(triangles, grid, color, alpha, fresnel);
+  }
+
+  function addPOrbital(triangles, center, dir, length = 1.6, width = 0.52, color = COLORS.pOrb, alpha = 0.55) {
+    const d = normalize(dir);
+    addLobe(triangles, center, d, length, width, color, alpha, 0.52);
+    addLobe(triangles, center, scale(d, -1), length, width, color, alpha, 0.52);
+  }
+
+  function addHybridOrbital(triangles, center, dir, mainLen = 1.78, mainWid = 0.60, backAlpha = 0.24, color = COLORS.hybrid, alpha = 0.56) {
+    const d = normalize(dir);
+    addLobe(triangles, center, d, mainLen, mainWid, color, alpha, 0.5);
+    if (backAlpha > 0.04) {
+      addLobe(triangles, center, scale(d, -1), mainLen * 0.35, mainWid * 0.36, color, backAlpha, 0.38, 8, 6);
+    }
+  }
+
+  function addCylinder(triangles, p1, p2, radius, color, alpha = 1.0, segU = 10) {
+    const diff = sub(p2, p1);
+    if (Math.hypot(diff[0], diff[1], diff[2]) < 0.001) return;
+    const { u, v } = buildBasis(diff);
+    const grid = [[], []];
+    for (let iu = 0; iu <= segU; iu++) {
+      const ang = (iu / segU) * Math.PI * 2;
+      const ox = (u[0] * Math.cos(ang) + v[0] * Math.sin(ang)) * radius;
+      const oy = (u[1] * Math.cos(ang) + v[1] * Math.sin(ang)) * radius;
+      const oz = (u[2] * Math.cos(ang) + v[2] * Math.sin(ang)) * radius;
+      grid[0].push([p1[0] + ox, p1[1] + oy, p1[2] + oz]);
+      grid[1].push([p2[0] + ox, p2[1] + oy, p2[2] + oz]);
+    }
+    pushSurfaceMesh(triangles, grid, color, alpha, 0.15);
+  }
+
+  function addPiCloudBridge(triangles, c1, c2, perpDir, offset, rx, ry, rz, color, alpha = 0.44) {
+    const mid = scale(add(c1, c2), 0.5);
+    const pDir = normalize(perpDir);
+    const axis = normalize(sub(c2, c1));
+    const side = normalize(cross(axis, pDir));
+    const center = add(mid, scale(pDir, offset));
+    const segU = 14, segV = 9;
+    const grid = [];
+    for (let iv = 0; iv <= segV; iv++) {
+      const phi = (iv / segV) * Math.PI;
+      const row = [];
+      for (let iu = 0; iu <= segU; iu++) {
+        const theta = (iu / segU) * Math.PI * 2;
+        const lx = rx * Math.sin(phi) * Math.cos(theta);
+        const ly = ry * Math.cos(phi);
+        const lz = rz * Math.sin(phi) * Math.sin(theta);
+        row.push([
+          center[0] + axis[0] * lx + pDir[0] * ly + side[0] * lz,
+          center[1] + axis[1] * lx + pDir[1] * ly + side[1] * lz,
+          center[2] + axis[2] * lx + pDir[2] * ly + side[2] * lz
+        ]);
+      }
+      grid.push(row);
+    }
+    pushSurfaceMesh(triangles, grid, color, alpha, 0.55);
+  }
+
+  function addPlaneDisc(triangles, center, normal, radius, color = [130, 195, 225], alpha = 0.15, seg = 24) {
+    const { u, v } = buildBasis(normal);
+    for (let i = 0; i < seg; i++) {
+      const a1 = (i / seg) * Math.PI * 2;
+      const a2 = ((i + 1) / seg) * Math.PI * 2;
+      const p1 = [
+        center[0] + (u[0] * Math.cos(a1) + v[0] * Math.sin(a1)) * radius,
+        center[1] + (u[1] * Math.cos(a1) + v[1] * Math.sin(a1)) * radius,
+        center[2] + (u[2] * Math.cos(a1) + v[2] * Math.sin(a1)) * radius
+      ];
+      const p2 = [
+        center[0] + (u[0] * Math.cos(a2) + v[0] * Math.sin(a2)) * radius,
+        center[1] + (u[1] * Math.cos(a2) + v[1] * Math.sin(a2)) * radius,
+        center[2] + (u[2] * Math.cos(a2) + v[2] * Math.sin(a2)) * radius
+      ];
+      triangles.push({ pts: [center, p1, p2], color, alpha, fresnel: 0.1 });
+    }
+  }
+
+  function makeAngleArc(origin, dirA, dirB, radius = 0.85, segs = 16) {
+    const a = normalize(dirA), b = normalize(dirB);
+    const pts = [];
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const v = normalize([lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]);
+      pts.push(add(origin, scale(v, radius)));
+    }
+    return pts;
+  }
+
+  // =========================================================================
+  // 4. 应用状态
+  // =========================================================================
+  const state = {
+    step: 0,
+    yaw: 0.15,
+    pitch: 0.24,
+    zoom: 0.92,
+    userZoomMul: 1.0,
+    targetYaw: 0.15,
+    targetPitch: 0.24,
+    targetZoom: 0.92,
+    autoRotate: true,
+    autoPlay: false,
+    autoPlayTimer: null,
+    showSubtitle: true,
+    showLabels: true,
+    recordingMode: false,
+    pureTTS: true,
+    stepTime: 0,
+    // 浏览器内置语音合成状态
+    voiceEnabled: true,
+    voiceAutoNext: true,
+    voiceRate: 0.95,
+    selectedVoiceURI: '',
+    speechSessionId: 0,
+    isSpeaking: false,
+    voiceTimer: null,
+    // 专属交互状态
+    step2Mode: 'separate', // 'separate' | 'concentric'
+    step2HiP: -1,          // -1 | 0 | 1 | 2
+    methaneBallStick: false,
+    spHiP: -1,             // -1 | 0 | 1
+    ethynePiMode: 'both'   // 'sigma' | 'y' | 'z' | 'both'
+  };
+
+  // =========================================================================
+  // 5. Canvas 2D 真三维渲染器（带 ResizeObserver 自适应安全边距）
+  // =========================================================================
+  const canvas = document.getElementById('scene');
+  const canvasBand = document.getElementById('canvasBand');
+  const ctx = canvas.getContext('2d');
+  let W = 1280, H = 580, DPR = 1;
+
+  function resizeCanvas() {
+    const rect = canvasBand.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(320, Math.floor(rect.width));
+    H = Math.max(160, Math.floor(rect.height));
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(resizeCanvas).observe(canvasBand);
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  // 自动留白投影：放大整体视口占比，确保模型饱满醒目
+  function getFov(zoom) {
+    return Math.min(W * 0.62, H * 1.12) * zoom * state.userZoomMul;
+  }
+
+  function project(p3, yaw, pitch, zoom, offsetX = 0, offsetY = 0) {
+    const t = transformPoint(p3, yaw, pitch);
+    const camDist = 11.8;
+    const fov = getFov(zoom);
+    const factor = fov / Math.max(1.4, camDist - t[2]);
+    return {
+      x: W * 0.5 + offsetX + t[0] * factor,
+      y: H * 0.5 + offsetY - t[1] * factor,
+      z: t[2],
+      scale: factor
+    };
+  }
+
+  const LIGHT_DIR = normalize([0.45, 0.72, 0.55]);
+
+  function renderSceneData(triangles, lines, labels, yaw, pitch, zoom, offsetX = 0, offsetY = 0) {
+    const projectedTris = [];
+    const camDist = 11.8;
+    const fov = getFov(zoom);
+
+    for (let i = 0; i < triangles.length; i++) {
+      const tri = triangles[i];
+      const p0 = transformPoint(tri.pts[0], yaw, pitch);
+      const p1 = transformPoint(tri.pts[1], yaw, pitch);
+      const p2 = transformPoint(tri.pts[2], yaw, pitch);
+
+      const n = normalize(cross(sub(p1, p0), sub(p2, p0)));
+      const nz = Math.abs(n[2]);
+      const ndl = Math.abs(dot(n, LIGHT_DIR));
+
+      const diffuse = 0.42 + 0.52 * ndl;
+      const fresnelTerm = Math.pow(1 - clamp(nz, 0, 1), 2.2) * (tri.fresnel || 0.3);
+      const r = clamp(Math.round(tri.color[0] * diffuse + 255 * fresnelTerm * 0.42), 0, 255);
+      const g = clamp(Math.round(tri.color[1] * diffuse + 255 * fresnelTerm * 0.42), 0, 255);
+      const b = clamp(Math.round(tri.color[2] * diffuse + 255 * fresnelTerm * 0.42), 0, 255);
+      const alpha = clamp(tri.alpha + fresnelTerm * 0.24, 0.05, 1.0);
+
+      const s0 = fov / Math.max(1.4, camDist - p0[2]);
+      const s1 = fov / Math.max(1.4, camDist - p1[2]);
+      const s2 = fov / Math.max(1.4, camDist - p2[2]);
+
+      projectedTris.push({
+        z: (p0[2] + p1[2] + p2[2]) / 3,
+        x0: W * 0.5 + offsetX + p0[0] * s0, y0: H * 0.5 + offsetY - p0[1] * s0,
+        x1: W * 0.5 + offsetX + p1[0] * s1, y1: H * 0.5 + offsetY - p1[1] * s1,
+        x2: W * 0.5 + offsetX + p2[0] * s2, y2: H * 0.5 + offsetY - p2[1] * s2,
+        fill: `rgba(${r},${g},${b},${alpha.toFixed(3)})`
+      });
+    }
+
+    projectedTris.sort((a, b) => a.z - b.z);
+
+    for (const ln of lines) {
+      if (!ln.onTop) draw3DLine(ln, yaw, pitch, zoom, offsetX, offsetY);
+    }
+
+    for (let i = 0; i < projectedTris.length; i++) {
+      const t = projectedTris[i];
+      ctx.beginPath();
+      ctx.moveTo(t.x0, t.y0);
+      ctx.lineTo(t.x1, t.y1);
+      ctx.lineTo(t.x2, t.y2);
+      ctx.closePath();
+      ctx.fillStyle = t.fill;
+      ctx.fill();
+    }
+
+    for (const ln of lines) {
+      if (ln.onTop) draw3DLine(ln, yaw, pitch, zoom, offsetX, offsetY);
+    }
+
+    if (state.showLabels) {
+      for (const lb of labels) {
+        const pt = project(lb.pos, yaw, pitch, zoom, offsetX, offsetY);
+        drawCalloutLabel(pt.x, pt.y, lb.text, lb.bg || 'rgba(255,255,255,0.92)', lb.color || '#1E293B', lb.border || '#CBD5E1');
+      }
+    }
+  }
+
+  function draw3DLine(ln, yaw, pitch, zoom, offsetX, offsetY) {
+    ctx.save();
+    ctx.strokeStyle = ln.color || 'rgba(100,116,139,0.55)';
+    ctx.lineWidth = ln.width || 1.6;
+    if (ln.dashed) ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    for (let i = 0; i < ln.pts.length; i++) {
+      const p = project(ln.pts[i], yaw, pitch, zoom, offsetX, offsetY);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCalloutLabel(x, y, text, bg, color, border) {
+    ctx.save();
+    ctx.font = '600 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+    const w = ctx.measureText(text).width + 14;
+    const h = 23;
+    const rx = clamp(x - w / 2, 8, W - w - 8);
+    const ry = clamp(y - h / 2, 8, H - h - 8);
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(rx, ry, w, h, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, rx + w / 2, ry + h / 2 + 0.5);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 6. 12 步三维场景构建
+  // =========================================================================
+  function renderStep0Overview(yaw, pitch, zoom) {
+    const xs = [-W * 0.31, 0, W * 0.31];
+    const modelY = -H * 0.08;
+    // 1. 甲烷 CH4 球棍
+    {
+      const tris = [], lines = [], labels = [];
+      addSphere(tris, [0, 0, 0], 0.46, COLORS.carbon, 1.0);
+      for (const d of TETRA_DIRS) {
+        const hp = scale(d, 1.65);
+        addCylinder(tris, [0, 0, 0], hp, 0.11, COLORS.bond, 1.0);
+        addSphere(tris, hp, 0.29, COLORS.hydrogen, 1.0);
+      }
+      labels.push({ pos: [0, -2.75, 0], text: '甲烷 CH₄（sp³ · 正四面体）' });
+      renderSceneData(tris, lines, labels, yaw, pitch, zoom * 0.90, xs[0], modelY);
+    }
+    // 2. 乙烯 C2H4 球棍
+    {
+      const tris = [], lines = [], labels = [];
+      const cL = [-0.95, 0, 0], cR = [0.95, 0, 0];
+      addSphere(tris, cL, 0.44, COLORS.carbon, 1.0);
+      addSphere(tris, cR, 0.44, COLORS.carbon, 1.0);
+      addCylinder(tris, [cL[0], 0.14, 0], [cR[0], 0.14, 0], 0.08, COLORS.bond, 1.0);
+      addCylinder(tris, [cL[0], -0.14, 0], [cR[0], -0.14, 0], 0.08, COLORS.bond, 1.0);
+      const hs = [
+        [cL, [-1.7, 0, 1.25]], [cL, [-1.7, 0, -1.25]],
+        [cR, [1.7, 0, 1.25]],  [cR, [1.7, 0, -1.25]]
+      ];
+      for (const [c, h] of hs) {
+        addCylinder(tris, c, h, 0.10, COLORS.bond, 1.0);
+        addSphere(tris, h, 0.28, COLORS.hydrogen, 1.0);
+      }
+      labels.push({ pos: [0, -2.75, 0], text: '乙烯 C₂H₄（sp² · 平面）' });
+      renderSceneData(tris, lines, labels, yaw, pitch, zoom * 0.90, xs[1], modelY);
+    }
+    // 3. 乙炔 C2H2 球棍
+    {
+      const tris = [], lines = [], labels = [];
+      const cL = [-0.85, 0, 0], cR = [0.85, 0, 0];
+      addSphere(tris, cL, 0.44, COLORS.carbon, 1.0);
+      addSphere(tris, cR, 0.44, COLORS.carbon, 1.0);
+      addCylinder(tris, cL, cR, 0.07, COLORS.bond, 1.0);
+      addCylinder(tris, [cL[0], 0.18, 0], [cR[0], 0.18, 0], 0.07, COLORS.bond, 1.0);
+      addCylinder(tris, [cL[0], -0.18, 0], [cR[0], -0.18, 0], 0.07, COLORS.bond, 1.0);
+      addCylinder(tris, cL, [-2.15, 0, 0], 0.10, COLORS.bond, 1.0);
+      addCylinder(tris, cR, [2.15, 0, 0], 0.10, COLORS.bond, 1.0);
+      addSphere(tris, [-2.15, 0, 0], 0.28, COLORS.hydrogen, 1.0);
+      addSphere(tris, [2.15, 0, 0], 0.28, COLORS.hydrogen, 1.0);
+      labels.push({ pos: [0, -2.75, 0], text: '乙炔 C₂H₂（sp · 直线）' });
+      renderSceneData(tris, lines, labels, yaw, pitch, zoom * 0.90, xs[2], modelY);
+    }
+  }
+
+  function buildSingleScene(stepIndex, tSec) {
+    const tris = [], lines = [], labels = [];
+    const pulse = 0.5 + 0.5 * Math.sin(tSec * 3.2);
+
+    // 步骤 1 (Step 2): 认识 2s 与 3 个 2p（支持分开计数 <-> 归位同心）
+    if (stepIndex === 1) {
+      const targetSep = state.step2Mode === 'separate' ? 1 : 0;
+      const autoMerge = state.step2Mode === 'separate' && tSec > 8.5 ? clamp((tSec - 8.5) / 1.5, 0, 1) : (1 - targetSep);
+      const sepFactor = 1 - autoMerge;
+
+      if (sepFactor > 0.05) {
+        const xs = [-5.4 * sepFactor, -1.8 * sepFactor, 1.8 * sepFactor, 5.4 * sepFactor];
+        addSphere(tris, [xs[0], 0, 0], 0.22, COLORS.carbon, 1.0, 0.15, 10, 8);
+        addSphere(tris, [xs[0], 0, 0], 1.12, COLORS.s2, 0.50, 0.45);
+        if (sepFactor > 0.7) labels.push({ pos: [xs[0], -1.95, 0], text: '2s (1个)' });
+
+        const pDirs = [[1,0,0], [0,1,0], [0,0,1]];
+        const pNames = ['2pₓ (两瓣=1个)', '2pᵧ (两瓣=1个)', '2p_z (两瓣=1个)'];
+        for (let i = 0; i < 3; i++) {
+          const isHi = state.step2HiP === i;
+          const col = isHi ? COLORS.pOrbBright : COLORS.pOrb;
+          const alp = isHi ? (0.72 + 0.10 * pulse) : (state.step2HiP === -1 ? 0.54 : 0.24);
+          addSphere(tris, [xs[i + 1], 0, 0], 0.22, COLORS.carbon, 1.0, 0.15, 10, 8);
+          addPOrbital(tris, [xs[i + 1], 0, 0], pDirs[i], 1.44, 0.48, col, alp);
+          if (sepFactor > 0.7) {
+            labels.push({
+              pos: [xs[i + 1], -1.95, 0],
+              text: pNames[i],
+              bg: isHi ? '#8E63CE' : 'rgba(255,255,255,0.92)',
+              color: isHi ? '#FFF' : '#1E293B'
+            });
+          }
+        }
+      } else {
+        addSphere(tris, [0, 0, 0], 0.30, COLORS.carbon, 1.0);
+        addSphere(tris, [0, 0, 0], 1.12, COLORS.s2, 0.42, 0.45);
+        addPOrbital(tris, [0, 0, 0], [1, 0, 0], 1.72, 0.54, COLORS.pOrb, 0.52);
+        addPOrbital(tris, [0, 0, 0], [0, 1, 0], 1.72, 0.54, COLORS.pOrb, 0.52);
+        addPOrbital(tris, [0, 0, 0], [0, 0, 1], 1.72, 0.54, COLORS.pOrb, 0.52);
+        labels.push({ pos: [0, -2.15, 0], text: '已归位：所有轨道共享同一碳原子核中心' });
+      }
+    }
+
+    // 步骤 2 (Step 3): sp³ 轨道组合变形
+    else if (stepIndex === 2) {
+      const morph = clamp((tSec - 0.5) / 1.5, 0, 1);
+      const k = morph * morph * (3 - 2 * morph);
+      addSphere(tris, [0, 0, 0], 0.28, COLORS.carbon, 1.0);
+      if (k < 0.95) {
+        const preA = (1 - k) * 0.48;
+        addSphere(tris, [0, 0, 0], 1.02, COLORS.s2, preA);
+        addPOrbital(tris, [0, 0, 0], [1,0,0], 1.55, 0.48, COLORS.pOrb, preA);
+        addPOrbital(tris, [0, 0, 0], [0,1,0], 1.55, 0.48, COLORS.pOrb, preA);
+        addPOrbital(tris, [0, 0, 0], [0,0,1], 1.55, 0.48, COLORS.pOrb, preA);
+      }
+      if (k > 0.05) {
+        for (const d of TETRA_DIRS) {
+          addHybridOrbital(tris, [0, 0, 0], d, 1.78 * (0.6 + 0.4 * k), 0.58 * (0.6 + 0.4 * k), 0.24 * k, COLORS.hybrid, 0.56 * k);
+        }
+        const verts = TETRA_DIRS.map(d => scale(d, 1.88));
+        for (const [a, b] of [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]) {
+          lines.push({ pts: [verts[a], verts[b]], dashed: true, color: `rgba(42,183,202,${(0.45 * k).toFixed(2)})`, width: 1.4 });
+        }
+      }
+    }
+
+    // 步骤 3 (Step 4): sp³ 正四面体与 109.5° 键角
+    else if (stepIndex === 3) {
+      addSphere(tris, [0, 0, 0], 0.28, COLORS.carbon, 1.0);
+      for (const d of TETRA_DIRS) addHybridOrbital(tris, [0, 0, 0], d, 1.78, 0.58, 0.20, COLORS.hybrid, 0.52);
+      const verts = TETRA_DIRS.map(d => scale(d, 1.88));
+      for (const [a, b] of [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]) {
+        lines.push({ pts: [verts[a], verts[b]], dashed: true, color: 'rgba(100,116,139,0.34)', width: 1.2 });
+      }
+      lines.push({ pts: [[0,0,0], scale(TETRA_DIRS[0], 1.98)], color: '#D97706', width: 2.5, onTop: true });
+      lines.push({ pts: [[0,0,0], scale(TETRA_DIRS[1], 1.98)], color: '#D97706', width: 2.5, onTop: true });
+      lines.push({ pts: makeAngleArc([0,0,0], TETRA_DIRS[0], TETRA_DIRS[1], 1.0), color: '#D97706', width: 2.5, onTop: true });
+      const midDir = normalize(add(TETRA_DIRS[0], TETRA_DIRS[1]));
+      labels.push({ pos: scale(midDir, 1.32), text: '约 109.5°', bg: '#FEF3C7', color: '#92400E', border: '#F59E0B' });
+    }
+
+    // 步骤 4 (Step 5): 甲烷 C—H σ 键与球棍切换
+    else if (stepIndex === 4) {
+      if (state.methaneBallStick) {
+        addSphere(tris, [0, 0, 0], 0.48, COLORS.carbon, 1.0);
+        for (const d of TETRA_DIRS) {
+          const hp = scale(d, 1.92);
+          addCylinder(tris, [0, 0, 0], hp, 0.12, COLORS.bond, 1.0);
+          addSphere(tris, hp, 0.32, COLORS.hydrogen, 1.0);
+        }
+        labels.push({ pos: [0, -2.05, 0], text: '甲烷 CH₄ 球棍模型（109.5°）' });
+      } else {
+        const approach = clamp(tSec / 1.4, 0, 1);
+        const k = 1 - Math.pow(1 - approach, 3);
+        const hDist = lerp(2.95, 1.98, k);
+        addSphere(tris, [0, 0, 0], 0.28, COLORS.carbon, 1.0);
+        for (const d of TETRA_DIRS) {
+          addHybridOrbital(tris, [0, 0, 0], d, 1.75, 0.56, 0.10, COLORS.hybrid, 0.50);
+          const hp = scale(d, hDist);
+          addSphere(tris, hp, 0.19, COLORS.hydrogen, 1.0, 0.15, 10, 8);
+          addSphere(tris, hp, 0.64, COLORS.h1s, 0.46, 0.45, 12, 9);
+          if (k > 0.85) addSphere(tris, scale(d, 1.42), 0.32 + 0.04 * pulse, COLORS.sigmaGlow, 0.56, 0.5, 10, 8);
+        }
+        if (k > 0.85) {
+          labels.push({ pos: scale(TETRA_DIRS[0], 1.5), text: 'C—H σ 键（头碰头重叠）', bg: '#FEF3C7', color: '#92400E', border: '#F59E0B' });
+        }
+      }
+    }
+
+    // 步骤 5 (Step 6): sp² 杂化与共面关系
+    else if (stepIndex === 5) {
+      addSphere(tris, [0, 0, 0], 0.28, COLORS.carbon, 1.0);
+      addPlaneDisc(tris, [0, 0, 0], [0, 1, 0], 2.15, [120, 195, 225], 0.15);
+      for (const d of TRIG_DIRS) addHybridOrbital(tris, [0, 0, 0], d, 1.78, 0.58, 0.20, COLORS.hybrid, 0.56);
+      addPOrbital(tris, [0, 0, 0], [0, 1, 0], 1.70, 0.50, COLORS.pOrb, 0.55 + 0.08 * pulse);
+      lines.push({ pts: makeAngleArc([0, 0, 0], TRIG_DIRS[0], TRIG_DIRS[1], 0.96), color: '#0E7490', width: 2.4, onTop: true });
+      labels.push({ pos: [0.55, 0, 0.95], text: '120°（共面）', bg: '#ECFEFF', color: '#155E75', border: '#2AB7CA' });
+      labels.push({ pos: [0, 1.98, 0], text: '1 个未杂化 p 轨道（垂直平面）', bg: '#F3EEFA', color: '#6B3FA8', border: '#8E63CE' });
+    }
+
+    // 步骤 6 (Step 7): 乙烯 σ 键骨架
+    else if (stepIndex === 6) {
+      const cL = [-1.4, 0, 0], cR = [1.4, 0, 0];
+      addSphere(tris, cL, 0.26, COLORS.carbon, 1.0);
+      addSphere(tris, cR, 0.26, COLORS.carbon, 1.0);
+      addPOrbital(tris, cL, [0, 1, 0], 1.58, 0.44, COLORS.pOrb, 0.20);
+      addPOrbital(tris, cR, [0, 1, 0], 1.58, 0.44, COLORS.pOrb, 0.20);
+      const dirsL = [[1,0,0], [-0.5,0,0.866], [-0.5,0,-0.866]];
+      const dirsR = [[-1,0,0], [0.5,0,0.866], [0.5,0,-0.866]];
+      for (const d of dirsL) addHybridOrbital(tris, cL, d, 1.55, 0.50, 0.08, COLORS.hybrid, 0.52);
+      for (const d of dirsR) addHybridOrbital(tris, cR, d, 1.55, 0.50, 0.08, COLORS.hybrid, 0.52);
+      addSphere(tris, [0, 0, 0], 0.42 + 0.04 * pulse, COLORS.sigmaGlow, 0.62);
+      labels.push({ pos: [0, -0.78, 0], text: 'C—C σ 键（头碰头重叠）', bg: '#FEF3C7', color: '#92400E', border: '#F59E0B' });
+      for (const hp of [add(cL, scale(dirsL[1], 1.8)), add(cL, scale(dirsL[2], 1.8)), add(cR, scale(dirsR[1], 1.8)), add(cR, scale(dirsR[2], 1.8))]) {
+        addSphere(tris, hp, 0.18, COLORS.hydrogen, 1.0, 0.15, 10, 8);
+        addSphere(tris, hp, 0.58, COLORS.h1s, 0.44, 0.45, 12, 9);
+      }
+    }
+
+    // 步骤 7 (Step 8): 乙烯 π 键与双键总览
+    else if (stepIndex === 7) {
+      const cL = [-1.4, 0, 0], cR = [1.4, 0, 0];
+      addSphere(tris, cL, 0.26, COLORS.carbon, 1.0);
+      addSphere(tris, cR, 0.26, COLORS.carbon, 1.0);
+      addPlaneDisc(tris, [0, 0, 0], [0, 1, 0], 2.95, [140, 200, 225], 0.10);
+      const dirsL = [[1,0,0], [-0.5,0,0.866], [-0.5,0,-0.866]];
+      const dirsR = [[-1,0,0], [0.5,0,0.866], [0.5,0,-0.866]];
+      for (const d of dirsL) addHybridOrbital(tris, cL, d, 1.5, 0.46, 0.06, COLORS.hybrid, 0.34);
+      for (const d of dirsR) addHybridOrbital(tris, cR, d, 1.5, 0.46, 0.06, COLORS.hybrid, 0.34);
+      addSphere(tris, [0, 0, 0], 0.34, COLORS.sigmaGlow, 0.42);
+      for (const hp of [add(cL, scale(dirsL[1], 1.78)), add(cL, scale(dirsL[2], 1.78)), add(cR, scale(dirsR[1], 1.78)), add(cR, scale(dirsR[2], 1.78))]) {
+        addSphere(tris, hp, 0.18, COLORS.hydrogen, 1.0, 0.15, 10, 8);
+        addSphere(tris, hp, 0.54, COLORS.h1s, 0.36, 0.4, 10, 8);
+      }
+      const piA = 0.46 + 0.12 * pulse;
+      addPOrbital(tris, cL, [0, 1, 0], 1.50, 0.42, COLORS.pOrb, 0.34);
+      addPOrbital(tris, cR, [0, 1, 0], 1.50, 0.42, COLORS.pOrb, 0.34);
+      addPiCloudBridge(tris, cL, cR, [0, 1, 0], 1.0, 1.6, 0.46, 0.54, COLORS.piCloud1, piA);
+      addPiCloudBridge(tris, cL, cR, [0, -1, 0], 1.0, 1.6, 0.46, 0.54, COLORS.piCloud1, piA);
+      lines.push({ pts: [[1.6, 1.0, 0], [2.25, 1.0, 0], [2.25, -1.0, 0], [1.6, -1.0, 0]], dashed: true, color: '#7E22CE', width: 2.0, onTop: true });
+      labels.push({ pos: [2.45, 0, 0], text: '这两个区域共同属于 1 个 π 键', bg: '#F3EEFA', color: '#6B3FA8', border: '#8E63CE' });
+    }
+
+    // 步骤 8 (Step 9): sp 杂化与双垂直 p 轨道
+    else if (stepIndex === 8) {
+      addSphere(tris, [0, 0, 0], 0.28, COLORS.carbon, 1.0);
+      addHybridOrbital(tris, [0, 0, 0], [1, 0, 0], 1.82, 0.56, 0.20, COLORS.hybrid, 0.56);
+      addHybridOrbital(tris, [0, 0, 0], [-1, 0, 0], 1.82, 0.56, 0.20, COLORS.hybrid, 0.56);
+      const aY = state.spHiP === 0 ? 0.78 : (state.spHiP === 1 ? 0.22 : 0.54);
+      const aZ = state.spHiP === 1 ? 0.78 : (state.spHiP === 0 ? 0.22 : 0.54);
+      addPOrbital(tris, [0, 0, 0], [0, 1, 0], 1.68, 0.48, state.spHiP === 0 ? COLORS.pOrbBright : COLORS.pOrb, aY);
+      addPOrbital(tris, [0, 0, 0], [0, 0, 1], 1.68, 0.48, state.spHiP === 1 ? COLORS.pOrbBright : COLORS.piCloud2, aZ);
+      lines.push({ pts: [[-2.3,0,0],[2.3,0,0]], dashed: true, color: 'rgba(42,183,202,0.5)', width: 1.4 });
+      labels.push({ pos: [2.05, -0.35, 0], text: 'x 轴 (180°)', bg: '#ECFEFF', color: '#155E75', border: '#2AB7CA' });
+      labels.push({ pos: [0, 1.95, 0], text: '第 1 个 p (y 轴)', bg: '#F3EEFA', color: '#6B3FA8', border: '#8E63CE' });
+      labels.push({ pos: [0, 0, 1.95], text: '第 2 个 p (z 轴)', bg: '#EDE9FE', color: '#4C1D95', border: '#7C3AED' });
+    }
+
+    // 步骤 9 (Step 10): 乙炔 σ 键与两组 π 键
+    else if (stepIndex === 9) {
+      const cL = [-1.35, 0, 0], cR = [1.35, 0, 0];
+      addSphere(tris, cL, 0.26, COLORS.carbon, 1.0);
+      addSphere(tris, cR, 0.26, COLORS.carbon, 1.0);
+      const sigA = state.ethynePiMode === 'sigma' ? 0.56 : 0.34;
+      addHybridOrbital(tris, cL, [1, 0, 0], 1.48, 0.45, 0.05, COLORS.hybrid, sigA);
+      addHybridOrbital(tris, cL, [-1, 0, 0], 1.48, 0.45, 0.05, COLORS.hybrid, sigA);
+      addHybridOrbital(tris, cR, [-1, 0, 0], 1.48, 0.45, 0.05, COLORS.hybrid, sigA);
+      addHybridOrbital(tris, cR, [1, 0, 0], 1.48, 0.45, 0.05, COLORS.hybrid, sigA);
+      addSphere(tris, [0, 0, 0], 0.38, COLORS.sigmaGlow, state.ethynePiMode === 'sigma' ? 0.65 : 0.46);
+      for (const hx of [-3.05, 3.05]) {
+        addSphere(tris, [hx, 0, 0], 0.18, COLORS.hydrogen, 1.0, 0.15, 10, 8);
+        addSphere(tris, [hx, 0, 0], 0.54, COLORS.h1s, 0.38, 0.4, 10, 8);
+      }
+      const piA = 0.42 + 0.10 * pulse;
+      if (state.ethynePiMode === 'y' || state.ethynePiMode === 'both') {
+        addPOrbital(tris, cL, [0, 1, 0], 1.46, 0.36, COLORS.pOrb, 0.36);
+        addPOrbital(tris, cR, [0, 1, 0], 1.46, 0.36, COLORS.pOrb, 0.36);
+        addPiCloudBridge(tris, cL, cR, [0, 1, 0], 0.96, 1.56, 0.36, 0.38, COLORS.piCloud1, piA);
+        addPiCloudBridge(tris, cL, cR, [0, -1, 0], 0.96, 1.56, 0.36, 0.38, COLORS.piCloud1, piA);
+        labels.push({ pos: [0, 1.66, 0], text: '第 1 个 π 键 (y 方向 · 肩并肩)', bg: '#F3EEFA', color: '#6B3FA8', border: '#8E63CE' });
+      }
+      if (state.ethynePiMode === 'z' || state.ethynePiMode === 'both') {
+        addPOrbital(tris, cL, [0, 0, 1], 1.46, 0.36, COLORS.piCloud2, 0.36);
+        addPOrbital(tris, cR, [0, 0, 1], 1.46, 0.36, COLORS.piCloud2, 0.36);
+        addPiCloudBridge(tris, cL, cR, [0, 0, 1], 0.96, 1.56, 0.36, 0.38, COLORS.piCloud2, piA);
+        addPiCloudBridge(tris, cL, cR, [0, 0, -1], 0.96, 1.56, 0.36, 0.38, COLORS.piCloud2, piA);
+        labels.push({ pos: [0, 0, 1.70], text: '第 2 个 π 键 (z 方向 · 肩并肩)', bg: '#EDE9FE', color: '#4C1D95', border: '#7C3AED' });
+      }
+      if (state.ethynePiMode === 'sigma') {
+        labels.push({ pos: [0, -0.78, 0], text: 'C—C σ 键 + 2 个 C—H σ 键（180° 共线）', bg: '#FEF3C7', color: '#92400E', border: '#F59E0B' });
+      }
+    }
+
+    return { tris, lines, labels };
+  }
+
+  // 步骤 10 (Step 11): 三种单碳轨道并排对比（上移留出底部规格卡空间）
+  function renderStep10Compare(yaw, pitch, zoom) {
+    const xs = [-W * 0.30, 0, W * 0.30];
+    const yOff = -H * 0.09;
+
+    // sp3
+    {
+      const tris = [];
+      addSphere(tris, [0, 0, 0], 0.25, COLORS.carbon, 1.0);
+      for (const d of TETRA_DIRS) addHybridOrbital(tris, [0, 0, 0], d, 1.65, 0.54, 0.18, COLORS.hybrid, 0.55);
+      renderSceneData(tris, [], [], yaw, pitch, zoom, xs[0], yOff);
+    }
+    // sp2
+    {
+      const tris = [];
+      addSphere(tris, [0, 0, 0], 0.25, COLORS.carbon, 1.0);
+      addPlaneDisc(tris, [0, 0, 0], [0, 1, 0], 1.85, [120, 195, 225], 0.14);
+      for (const d of TRIG_DIRS) addHybridOrbital(tris, [0, 0, 0], d, 1.65, 0.54, 0.18, COLORS.hybrid, 0.55);
+      addPOrbital(tris, [0, 0, 0], [0, 1, 0], 1.58, 0.46, COLORS.pOrb, 0.55);
+      renderSceneData(tris, [], [], yaw, pitch, zoom, xs[1], yOff);
+    }
+    // sp
+    {
+      const tris = [];
+      addSphere(tris, [0, 0, 0], 0.25, COLORS.carbon, 1.0);
+      addHybridOrbital(tris, [0, 0, 0], [1, 0, 0], 1.68, 0.52, 0.18, COLORS.hybrid, 0.55);
+      addHybridOrbital(tris, [0, 0, 0], [-1, 0, 0], 1.68, 0.52, 0.18, COLORS.hybrid, 0.55);
+      addPOrbital(tris, [0, 0, 0], [0, 1, 0], 1.56, 0.44, COLORS.pOrb, 0.55);
+      addPOrbital(tris, [0, 0, 0], [0, 0, 1], 1.56, 0.44, COLORS.piCloud2, 0.55);
+      renderSceneData(tris, [], [], yaw, pitch, zoom, xs[2], yOff);
+    }
+  }
+
+  // 步骤 11 (Step 12): 左右分屏展示乙烯双键与乙炔三键（上移留出底部四题卡空间）
+  function renderStep11Quiz(yaw, pitch, zoom, tSec) {
+    const pulse = 0.5 + 0.5 * Math.sin(tSec * 3.0);
+    const yOff = -H * 0.21;
+    // 左：乙烯
+    {
+      const tris = [], labels = [];
+      const cL = [-1.25, 0, 0], cR = [1.25, 0, 0];
+      addSphere(tris, cL, 0.24, COLORS.carbon, 1.0);
+      addSphere(tris, cR, 0.24, COLORS.carbon, 1.0);
+      addHybridOrbital(tris, cL, [1, 0, 0], 1.35, 0.42, 0.05, COLORS.hybrid, 0.36);
+      addHybridOrbital(tris, cR, [-1, 0, 0], 1.35, 0.42, 0.05, COLORS.hybrid, 0.36);
+      addSphere(tris, [0, 0, 0], 0.32, COLORS.sigmaGlow, 0.48);
+      addPOrbital(tris, cL, [0, 1, 0], 1.40, 0.36, COLORS.pOrb, 0.34);
+      addPOrbital(tris, cR, [0, 1, 0], 1.40, 0.36, COLORS.pOrb, 0.34);
+      addPiCloudBridge(tris, cL, cR, [0, 1, 0], 0.90, 1.46, 0.38, 0.42, COLORS.piCloud1, 0.44 + 0.10 * pulse);
+      addPiCloudBridge(tris, cL, cR, [0, -1, 0], 0.90, 1.46, 0.38, 0.42, COLORS.piCloud1, 0.44 + 0.10 * pulse);
+      labels.push({ pos: [0, 1.56, 0], text: '乙烯 C=C（1σ + 1π）', bg: '#F3EEFA', color: '#6B3FA8', border: '#8E63CE' });
+      renderSceneData(tris, [], labels, yaw, pitch, zoom, -W * 0.24, yOff);
+    }
+    // 右：乙炔
+    {
+      const tris = [], labels = [];
+      const cL = [-1.25, 0, 0], cR = [1.25, 0, 0];
+      addSphere(tris, cL, 0.24, COLORS.carbon, 1.0);
+      addSphere(tris, cR, 0.24, COLORS.carbon, 1.0);
+      addHybridOrbital(tris, cL, [1, 0, 0], 1.35, 0.42, 0.05, COLORS.hybrid, 0.36);
+      addHybridOrbital(tris, cR, [-1, 0, 0], 1.35, 0.42, 0.05, COLORS.hybrid, 0.36);
+      addSphere(tris, [0, 0, 0], 0.32, COLORS.sigmaGlow, 0.48);
+      addPOrbital(tris, cL, [0, 1, 0], 1.38, 0.34, COLORS.pOrb, 0.32);
+      addPOrbital(tris, cR, [0, 1, 0], 1.38, 0.34, COLORS.pOrb, 0.32);
+      addPOrbital(tris, cL, [0, 0, 1], 1.38, 0.34, COLORS.piCloud2, 0.32);
+      addPOrbital(tris, cR, [0, 0, 1], 1.38, 0.34, COLORS.piCloud2, 0.32);
+      addPiCloudBridge(tris, cL, cR, [0, 1, 0], 0.90, 1.46, 0.34, 0.36, COLORS.piCloud1, 0.42 + 0.08 * pulse);
+      addPiCloudBridge(tris, cL, cR, [0, -1, 0], 0.90, 1.46, 0.34, 0.36, COLORS.piCloud1, 0.42 + 0.08 * pulse);
+      addPiCloudBridge(tris, cL, cR, [0, 0, 1], 0.90, 1.46, 0.34, 0.36, COLORS.piCloud2, 0.42 + 0.08 * pulse);
+      addPiCloudBridge(tris, cL, cR, [0, 0, -1], 0.90, 1.46, 0.34, 0.36, COLORS.piCloud2, 0.42 + 0.08 * pulse);
+      labels.push({ pos: [0, 1.56, 0], text: '乙炔 C≡C（1σ + 2π）', bg: '#EDE9FE', color: '#4C1D95', border: '#7C3AED' });
+      renderSceneData(tris, [], labels, yaw, pitch, zoom, W * 0.24, yOff);
+    }
+  }
+
+  // =========================================================================
+  // 7. 主动画循环
+  // =========================================================================
+  let lastTime = performance.now();
+  let isDragging = false;
+
+  function animate(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    state.stepTime += dt;
+
+    if (!isDragging) {
+      // 关键构型先静止 1.6 秒再缓慢匀速旋转
+      if (state.autoRotate && state.stepTime > 1.6 && !(state.step === 1 && state.step2Mode === 'separate' && state.stepTime < 8.5)) {
+        state.targetYaw += 0.26 * dt;
+      }
+      state.yaw = lerp(state.yaw, state.targetYaw, 0.08);
+      state.pitch = lerp(state.pitch, state.targetPitch, 0.08);
+      state.zoom = lerp(state.zoom, state.targetZoom, 0.08);
+    }
+
+    ctx.clearRect(0, 0, W, H);
+
+    if (state.step === 0) {
+      renderStep0Overview(state.yaw, state.pitch, state.zoom);
+    } else if (state.step === 10) {
+      renderStep10Compare(state.yaw, state.pitch, state.zoom);
+    } else if (state.step === 11) {
+      renderStep11Quiz(state.yaw, state.pitch, state.zoom, state.stepTime);
+    } else {
+      const { tris, lines, labels } = buildSingleScene(state.step, state.stepTime);
+      renderSceneData(tris, lines, labels, state.yaw, state.pitch, state.zoom);
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // =========================================================================
+  // 8. UI 绑定与交互控制
+  // =========================================================================
+  const stepListEl = document.getElementById('stepList');
+  const headerAct = document.getElementById('headerAct');
+  const headerTitle = document.getElementById('headerTitle');
+  const headerFormula = document.getElementById('headerFormula');
+  const headerNote = document.getElementById('headerNote');
+  const subtitleBand = document.getElementById('subtitleBand');
+  const subtitleText = document.getElementById('subtitleText');
+  const stepControlsBar = document.getElementById('stepControlsBar');
+  const compareStrip = document.getElementById('compareStrip');
+  const quizDock = document.getElementById('quizDock');
+
+  // =========================================================================
+  // 8.5 Web Speech API 浏览器内置中文语音合成引擎（分段防卡死 + 防串音）
+  // =========================================================================
+  const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+  let availableZhVoices = [];
+
+  const voiceSelectEl = document.getElementById('voiceSelect');
+  const voiceStatusEl = document.getElementById('voiceStatus');
+  const voiceStatusText = document.getElementById('voiceStatusText');
+
+  function setVoiceStatus(text, speaking = false) {
+    state.isSpeaking = speaking;
+    voiceStatusText.textContent = text;
+    voiceStatusEl.classList.toggle('speaking', speaking);
+  }
+
+  function loadChineseVoices() {
+    if (!synth) {
+      voiceSelectEl.innerHTML = '<option value="">当前浏览器不支持内置语音</option>';
+      setVoiceStatus('浏览器不支持 Web Speech API，请复制右侧口播稿配音', false);
+      return;
+    }
+    const all = synth.getVoices() || [];
+    const zh = all.filter(v => /^zh/i.test(v.lang) || /chinese|mandarin|普通话|中文/i.test(v.name));
+    // 优先排序：zh-CN 微软自然语音 > 其他 zh-CN > 其他 zh
+    zh.sort((a, b) => {
+      const score = v => {
+        let s = 0;
+        if (/zh[-_]?cn/i.test(v.lang)) s += 100;
+        if (/xiaoxiao|yunxi|xiaoyi|yunjian|natural|online/i.test(v.name)) s += 50;
+        if (/microsoft/i.test(v.name)) s += 20;
+        return s;
+      };
+      return score(b) - score(a);
+    });
+    availableZhVoices = zh;
+
+    voiceSelectEl.innerHTML = '';
+    if (zh.length === 0) {
+      voiceSelectEl.innerHTML = '<option value="">未检测到中文音色（使用系统默认）</option>';
+      return;
+    }
+    zh.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.voiceURI;
+      opt.textContent = `${v.name} (${v.lang})`;
+      voiceSelectEl.appendChild(opt);
+    });
+
+    if (!state.selectedVoiceURI || !zh.some(v => v.voiceURI === state.selectedVoiceURI)) {
+      state.selectedVoiceURI = zh[0].voiceURI;
+    }
+    voiceSelectEl.value = state.selectedVoiceURI;
+  }
+
+  if (synth) {
+    loadChineseVoices();
+    synth.onvoiceschanged = loadChineseVoices;
+  }
+
+  function stopSpeech(updateText = true) {
+    state.speechSessionId++;
+    clearTimeout(state.voiceTimer);
+    if (synth) {
+      try { synth.cancel(); } catch (e) {}
+    }
+    if (updateText) {
+      setVoiceStatus(state.voiceEnabled ? '语音已暂停' : '语音已静音', false);
+    }
+  }
+
+  // 将口播稿按 [停顿 X 秒] 与中文句末标点拆分为短段，防止 Chrome/Edge 长句卡死
+  function parseTTSSegments(rawTts) {
+    const segments = [];
+    const parts = rawTts.split(/(\[停顿\s*[\d.]+\s*秒\])/g);
+    for (const part of parts) {
+      const trimmed = part.trim();
+      if (!trimmed) continue;
+      const m = trimmed.match(/^\[停顿\s*([\d.]+)\s*秒\]$/);
+      if (m) {
+        segments.push({ type: 'pause', ms: Math.round(parseFloat(m[1]) * 1000) });
+      } else {
+        const sentences = trimmed.match(/[^。！？；]+[。！？；]?/g) || [trimmed];
+        for (const s of sentences) {
+          const clean = s.trim();
+          if (clean) segments.push({ type: 'text', text: clean });
+        }
+      }
+    }
+    return segments;
+  }
+
+  function runQuizCountdown(cdId, ansId, seconds = 3) {
+    const cd = document.getElementById(cdId);
+    const ans = document.getElementById(ansId);
+    if (!cd || !ans) return;
+    ans.classList.remove('revealed');
+    cd.style.display = 'inline-block';
+    let n = seconds;
+    cd.textContent = `${n} 秒`;
+    clearInterval(cd._timer);
+    cd._timer = setInterval(() => {
+      n--;
+      if (n > 0) cd.textContent = `${n} 秒`;
+      else {
+        clearInterval(cd._timer);
+        cd.style.display = 'none';
+        ans.classList.add('revealed');
+      }
+    }, 1000);
+  }
+
+  function speakStep(stepIdx) {
+    stopSpeech(false);
+    if (!state.voiceEnabled || !synth) {
+      setVoiceStatus(synth ? '语音已静音' : '当前浏览器不支持内置语音', false);
+      return;
+    }
+
+    const sessionId = state.speechSessionId;
+    const segments = parseTTSSegments(STEPS[stepIdx].tts);
+    let segIdx = 0;
+    let quizPauseCount = 0;
+
+    setVoiceStatus(`正在朗读第 ${stepIdx + 1}/${STEPS.length} 镜`, true);
+
+    function playNextSegment() {
+      if (sessionId !== state.speechSessionId || !state.voiceEnabled) return;
+
+      if (segIdx >= segments.length) {
+        setVoiceStatus(`第 ${stepIdx + 1}/${STEPS.length} 镜朗读完成`, false);
+        if (state.voiceAutoNext && stepIdx < STEPS.length - 1) {
+          setVoiceStatus(`观察停顿中，即将进入第 ${stepIdx + 2} 镜…`, false);
+          state.voiceTimer = setTimeout(() => {
+            if (sessionId !== state.speechSessionId || !state.voiceEnabled) return;
+            goToStep(stepIdx + 1, { autoSpeak: true });
+          }, 1200);
+        } else if (stepIdx === STEPS.length - 1) {
+          showToast('全片 12 镜语音讲解已完成');
+        }
+        return;
+      }
+
+      const seg = segments[segIdx++];
+      if (seg.type === 'pause') {
+        // 第 12 镜提问环节：3 秒停顿自动同步触发倒计时与揭晓答案
+        if (stepIdx === 11 && seg.ms >= 2500) {
+          quizPauseCount++;
+          if (quizPauseCount === 1) runQuizCountdown('cdQ1', 'ansQ1', 3);
+          else if (quizPauseCount === 2) runQuizCountdown('cdQ2', 'ansQ2', 3);
+          else if (quizPauseCount === 3) runQuizCountdown('cdQ3', 'ansQ3', 3);
+          else if (quizPauseCount === 4) runQuizCountdown('cdQ4', 'ansQ4', 3);
+        }
+        state.voiceTimer = setTimeout(playNextSegment, seg.ms);
+        return;
+      }
+
+      const utter = new SpeechSynthesisUtterance(seg.text);
+      utter.lang = 'zh-CN';
+      utter.rate = state.voiceRate;
+      utter.pitch = 1.0;
+      const chosen = availableZhVoices.find(v => v.voiceURI === state.selectedVoiceURI);
+      if (chosen) utter.voice = chosen;
+
+      utter.onend = () => {
+        if (sessionId !== state.speechSessionId) return;
+        state.voiceTimer = setTimeout(playNextSegment, 120);
+      };
+      utter.onerror = () => {
+        if (sessionId !== state.speechSessionId) return;
+        state.voiceTimer = setTimeout(playNextSegment, 120);
+      };
+      synth.speak(utter);
+    }
+
+    playNextSegment();
+  }
+
+  function renderStepMenu() {
+    stepListEl.innerHTML = '';
+    const groups = [];
+    STEPS.forEach((s, i) => {
+      let g = groups.find(x => x.act === s.act);
+      if (!g) {
+        g = { act: s.act, items: [] };
+        groups.push(g);
+      }
+      g.items.push({ s, i });
+    });
+
+    groups.forEach(g => {
+      const grp = document.createElement('div');
+      grp.className = 'act-group';
+      const title = document.createElement('div');
+      title.className = 'act-title';
+      title.textContent = g.act;
+      grp.appendChild(title);
+
+      g.items.forEach(({ s, i }) => {
+        const item = document.createElement('div');
+        item.className = 'step-item' + (state.step === i ? ' active' : '');
+        item.innerHTML = `<span class="step-num">${i + 1}</span><span>${s.title}</span>`;
+        item.onclick = () => {
+          goToStep(i);
+          if (window.innerWidth <= 768) {
+            document.getElementById('stepList').classList.add('collapsed');
+            document.getElementById('btnToggleLeft').classList.remove('active');
+            syncStageSidebars();
+          }
+        };
+        grp.appendChild(item);
+      });
+      stepListEl.appendChild(grp);
+    });
+  }
+
+  function renderStepControls() {
+    stepControlsBar.innerHTML = '';
+    stepControlsBar.classList.remove('empty');
+
+    if (state.step === 1) {
+      const bSep = document.createElement('button');
+      bSep.className = 'btn' + (state.step2Mode === 'separate' ? ' active' : '');
+      bSep.textContent = '分开计数示意';
+      bSep.onclick = () => { state.step2Mode = 'separate'; state.stepTime = 0; renderStepControls(); };
+
+      const bCon = document.createElement('button');
+      bCon.className = 'btn' + (state.step2Mode === 'concentric' ? ' active' : '');
+      bCon.textContent = '归位同心';
+      bCon.onclick = () => { state.step2Mode = 'concentric'; renderStepControls(); };
+
+      stepControlsBar.append(bSep, bCon);
+
+      if (state.step2Mode === 'separate') {
+        [{ i: -1, t: '全部' }, { i: 0, t: '2pₓ' }, { i: 1, t: '2pᵧ' }, { i: 2, t: '2p_z' }].forEach(it => {
+          const b = document.createElement('button');
+          b.className = 'btn' + (state.step2HiP === it.i ? ' purple active' : '');
+          b.textContent = it.t;
+          b.onclick = () => { state.step2HiP = it.i; renderStepControls(); };
+          stepControlsBar.appendChild(b);
+        });
+      }
+    } else if (state.step === 4) {
+      const bOrb = document.createElement('button');
+      bOrb.className = 'btn' + (!state.methaneBallStick ? ' active' : '');
+      bOrb.textContent = '轨道重叠模型';
+      bOrb.onclick = () => { state.methaneBallStick = false; state.stepTime = 0; renderStepControls(); };
+
+      const bBall = document.createElement('button');
+      bBall.className = 'btn' + (state.methaneBallStick ? ' active' : '');
+      bBall.textContent = '切换 CH₄ 球棍模型';
+      bBall.onclick = () => { state.methaneBallStick = true; renderStepControls(); };
+
+      stepControlsBar.append(bOrb, bBall);
+    } else if (state.step === 8) {
+      [{ i: -1, t: '全部显示' }, { i: 0, t: '高亮 y 轴 p' }, { i: 1, t: '高亮 z 轴 p' }].forEach(it => {
+        const b = document.createElement('button');
+        b.className = 'btn' + (state.spHiP === it.i ? ' purple active' : '');
+        b.textContent = it.t;
+        b.onclick = () => { state.spHiP = it.i; renderStepControls(); };
+        stepControlsBar.appendChild(b);
+      });
+    } else if (state.step === 9) {
+      [
+        { m: 'sigma', t: '仅 σ 骨架' },
+        { m: 'y', t: '第 1 个 π 键 (y)' },
+        { m: 'z', t: '第 2 个 π 键 (z)' },
+        { m: 'both', t: '完整三键 (1σ+2π)' }
+      ].forEach(it => {
+        const b = document.createElement('button');
+        b.className = 'btn' + (state.ethynePiMode === it.m ? ' purple active' : '');
+        b.textContent = it.t;
+        b.onclick = () => { state.ethynePiMode = it.m; renderStepControls(); };
+        stepControlsBar.appendChild(b);
+      });
+    } else {
+      stepControlsBar.classList.add('empty');
+    }
+  }
+
+  function goToStep(idx, opts = {}) {
+    const autoSpeak = opts.autoSpeak !== undefined ? opts.autoSpeak : state.voiceEnabled;
+    stopSpeech(false);
+
+    state.step = clamp(idx, 0, STEPS.length - 1);
+    state.stepTime = 0;
+    const s = STEPS[state.step];
+    state.targetYaw = s.cam.yaw;
+    state.targetPitch = s.cam.pitch;
+    state.targetZoom = s.cam.zoom;
+
+    headerAct.textContent = s.act;
+    headerTitle.textContent = s.title;
+    headerFormula.textContent = s.formula;
+    headerNote.textContent = s.note;
+    subtitleText.textContent = s.subtitle;
+
+    compareStrip.classList.toggle('visible', state.step === 10);
+    quizDock.classList.toggle('visible', state.step === 11);
+
+    // 进入第 12 镜时重置四道题的答案展开状态
+    if (state.step === 11) {
+      ['ansQ1', 'ansQ2', 'ansQ3', 'ansQ4'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('revealed');
+      });
+    }
+
+    renderStepMenu();
+    renderStepControls();
+
+    if (autoSpeak && state.voiceEnabled) {
+      speakStep(state.step);
+    } else if (state.autoPlay) {
+      scheduleNextAutoStep();
+    }
+  }
+
+  function scheduleNextAutoStep() {
+    clearTimeout(state.autoPlayTimer);
+    if (!state.autoPlay) return;
+    state.autoPlayTimer = setTimeout(() => {
+      if (state.step < STEPS.length - 1) goToStep(state.step + 1);
+      else {
+        toggleAutoPlay(false);
+        showToast('全片 12 步自动演示已完成');
+      }
+    }, STEPS[state.step].duration || 12000);
+  }
+
+  function toggleAutoPlay(force) {
+    state.autoPlay = typeof force === 'boolean' ? force : !state.autoPlay;
+    document.getElementById('btnAutoPlay').textContent = state.autoPlay ? '⏸ 暂停演示' : '▶ 自动演示';
+    if (state.autoPlay) {
+      if (state.voiceEnabled) {
+        state.voiceAutoNext = true;
+        document.getElementById('chkAutoNextVoice').checked = true;
+        speakStep(state.step);
+        showToast('已开始语音联动自动演示（空格键暂停）');
+      } else {
+        scheduleNextAutoStep();
+        showToast('已开始静音自动演示（空格键暂停）');
+      }
+    } else {
+      clearTimeout(state.autoPlayTimer);
+      stopSpeech();
+    }
+  }
+
+  function toggleRecordingMode() {
+    state.recordingMode = !state.recordingMode;
+    document.body.classList.toggle('recording-mode', state.recordingMode);
+    if (state.recordingMode) showToast('已进入 16:9 纯净录屏模式（按 H 退出，左右键切镜）');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function copyText(text, msg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(msg);
+    } catch (e) {
+      showToast('复制失败，请手动选中文本复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  // 鼠标/触屏旋转与缩放
+  let lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', e => {
+    isDragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!isDragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    state.yaw += dx * 0.009;
+    state.pitch = clamp(state.pitch + dy * 0.009, -1.35, 1.35);
+    state.targetYaw = state.yaw;
+    state.targetPitch = state.pitch;
+  });
+  canvas.addEventListener('pointerup', () => { isDragging = false; });
+  canvas.addEventListener('pointercancel', () => { isDragging = false; });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.userZoomMul = clamp(state.userZoomMul - e.deltaY * 0.0007, 0.75, 1.65);
+    document.getElementById('zoomSlider').value = state.userZoomMul.toFixed(2);
+  }, { passive: false });
+
+  // 顶部按钮事件
+  document.getElementById('btnPrev').onclick = () => goToStep(state.step - 1);
+  document.getElementById('btnNext').onclick = () => goToStep(state.step + 1);
+  document.getElementById('btnAutoPlay').onclick = () => toggleAutoPlay();
+  document.getElementById('zoomSlider').oninput = e => { state.userZoomMul = parseFloat(e.target.value); };
+  document.getElementById('btnAutoRotate').onclick = e => {
+    state.autoRotate = !state.autoRotate;
+    e.target.textContent = state.autoRotate ? '⟳ 慢旋: 开' : '⟳ 慢旋: 关';
+    e.target.classList.toggle('active', state.autoRotate);
+  };
+  document.getElementById('btnResetView').onclick = () => {
+    const c = STEPS[state.step].cam;
+    state.targetYaw = c.yaw;
+    state.targetPitch = c.pitch;
+    state.targetZoom = c.zoom;
+    state.userZoomMul = 1.0;
+    document.getElementById('zoomSlider').value = '1.00';
+  };
+  document.getElementById('btnLabels').onclick = e => {
+    state.showLabels = !state.showLabels;
+    e.target.textContent = state.showLabels ? '标注: 开' : '标注: 关';
+    e.target.classList.toggle('active', state.showLabels);
+  };
+  document.getElementById('btnSubtitle').onclick = e => {
+    state.showSubtitle = !state.showSubtitle;
+    subtitleBand.classList.toggle('hidden', !state.showSubtitle);
+    e.target.textContent = state.showSubtitle ? '字幕: 开' : '字幕: 关';
+    e.target.classList.toggle('active', state.showSubtitle);
+  };
+  document.getElementById('btnRecordMode').onclick = toggleRecordingMode;
+  document.getElementById('recExitHint').onclick = toggleRecordingMode;
+
+  function syncStageSidebars() {
+    const leftClosed = document.getElementById('stepList').classList.contains('collapsed');
+    const stageEl = document.getElementById('stageContainer');
+    stageEl.classList.toggle('left-closed', leftClosed);
+    setTimeout(resizeCanvas, 220);
+  }
+
+  document.getElementById('btnToggleLeft').onclick = e => {
+    const leftEl = document.getElementById('stepList');
+    leftEl.classList.toggle('collapsed');
+    e.target.classList.toggle('active', !leftEl.classList.contains('collapsed'));
+    syncStageSidebars();
+  };
+
+  // 图例折叠
+  document.getElementById('legendToggle').onclick = () => {
+    const el = document.getElementById('cornerLegend');
+    el.classList.toggle('collapsed');
+    document.getElementById('legendArrow').textContent = el.classList.contains('collapsed') ? '▸' : '▾';
+  };
+
+  // 第 12 步 3 秒倒计时揭晓答案
+  document.getElementById('btnRevealQ1').onclick = () => runQuizCountdown('cdQ1', 'ansQ1', 3);
+  document.getElementById('btnRevealQ2').onclick = () => runQuizCountdown('cdQ2', 'ansQ2', 3);
+  document.getElementById('btnRevealQ3').onclick = () => runQuizCountdown('cdQ3', 'ansQ3', 3);
+  document.getElementById('btnRevealQ4').onclick = () => runQuizCountdown('cdQ4', 'ansQ4', 3);
+  document.getElementById('btnVoiceToggle').onclick = e => {
+    state.voiceEnabled = !state.voiceEnabled;
+    e.target.textContent = state.voiceEnabled ? '🔊 语音: 开' : '🔇 语音: 关';
+    e.target.classList.toggle('active', state.voiceEnabled);
+    if (state.voiceEnabled) {
+      speakStep(state.step);
+    } else {
+      stopSpeech();
+    }
+  };
+
+  document.getElementById('btnVoiceReplay').onclick = () => {
+    if (!state.voiceEnabled) {
+      state.voiceEnabled = true;
+      const btn = document.getElementById('btnVoiceToggle');
+      btn.textContent = '🔊 语音: 开';
+      btn.classList.add('active');
+    }
+    speakStep(state.step);
+  };
+
+  document.getElementById('btnVoicePlayAll').onclick = () => {
+    state.voiceEnabled = true;
+    state.voiceAutoNext = true;
+    const btn = document.getElementById('btnVoiceToggle');
+    btn.textContent = '🔊 语音: 开';
+    btn.classList.add('active');
+    document.getElementById('chkAutoNextVoice').checked = true;
+    goToStep(0, { autoSpeak: true });
+    showToast('已从第 1 镜开始语音连播，按 H 键可立即进入 16:9 纯净录屏');
+  };
+
+  voiceSelectEl.onchange = e => {
+    state.selectedVoiceURI = e.target.value;
+    if (state.voiceEnabled && state.isSpeaking) speakStep(state.step);
+  };
+
+  document.getElementById('rateSlider').oninput = e => {
+    state.voiceRate = parseFloat(e.target.value);
+    document.getElementById('rateValue').textContent = state.voiceRate.toFixed(2) + 'x';
+  };
+
+  document.getElementById('chkAutoNextVoice').onchange = e => {
+    state.voiceAutoNext = e.target.checked;
+  };
+
+  // 键盘快捷键
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+    if (e.code === 'Space') { e.preventDefault(); toggleAutoPlay(); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); goToStep(state.step + 1); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); goToStep(state.step - 1); }
+    else if (e.key === 'h' || e.key === 'H') { toggleRecordingMode(); }
+    else if (e.key === 's' || e.key === 'S') { document.getElementById('btnSubtitle').click(); }
+    else if (e.key === 'r' || e.key === 'R') { document.getElementById('btnAutoRotate').click(); }
+    else if (e.key === 'a' || e.key === 'A') { document.getElementById('btnLabels').click(); }
+    else if (e.key === 'v' || e.key === 'V') { document.getElementById('btnVoiceToggle').click(); }
+    else if (e.key === 'm' || e.key === 'M') { document.getElementById('btnToggleLeft').click(); }
+  });
+
+  window.onload = () => {
+    if (window.innerWidth <= 768) {
+      document.getElementById('stepList').classList.add('collapsed');
+      document.getElementById('btnToggleLeft').classList.remove('active');
+      syncStageSidebars();
+    }
+    resizeCanvas();
+    goToStep(0, { autoSpeak: false });
+    requestAnimationFrame(animate);
+  };
+})();
+</script>
+</body>
+</html>
